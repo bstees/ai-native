@@ -1755,10 +1755,11 @@
       "command": "node tests/task-contract.test.js",
       "exitCode": 0,
       "result": "passed",
-      "completedOn": "2026-11-16",
+      "completedOn": "2026-11-30",
       "evidenceRefs": [
         "tests/task-contract.test.js",
-        "planning/task-contracts/ain-delivery-001-rev-5.json"
+        "planning/task-contracts/ain-delivery-001-rev-7.json",
+        "git:32cfbd087169c0be86d22d4159d3eac0eba62c52"
       ]
     },
     {
