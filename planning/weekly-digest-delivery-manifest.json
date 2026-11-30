@@ -1557,7 +1557,7 @@
       ],
       "repositoryKey": "aiNative",
       "branch": "codex/weekly-brief-delivery",
-      "commit": "beda00a6cb16f8931da17e8d552e60ee62a2dab7",
+      "commit": "32cfbd087169c0be86d22d4159d3eac0eba62c52",
       "paths": [
         "assets/workflows/contracts/task-contract.schema.json",
         "assets/workflows/task-contract.md",

@@ -111,7 +111,7 @@ function run() {
   const valid = JSON.parse(fs.readFileSync(examplePath, "utf8"));
   assert.strictEqual(
     valid.implementation.changeFingerprint,
-    commitPathsFingerprint(path.join(__dirname, ".."), "936bc227bb62fe59901d166d7ccd11bcaeef94c9",
+    commitPathsFingerprint(path.join(__dirname, ".."), "1104192d66d759f96889763fe4760c6a63c06b52",
       valid.implementation.changedPaths)
   );
   // The historical example includes the files changed by this task.
