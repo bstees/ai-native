@@ -3,7 +3,7 @@
   "contractVersion": 1,
   "taskId": "ain-delivery-001",
   "revision": 6,
-  "status": "approved",
+  "status": "superseded",
   "goal": "Deliver approved AI Native weekly-brief opportunities through one front-door human gate, automated implementation and verification, and a CI-green pull request ready for human review.",
   "repository": {
     "name": "bstees/ai-native",
