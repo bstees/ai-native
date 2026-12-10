@@ -1,49 +1,25 @@
 # Dependency security review
 
-Reviewed 2026-11-18 against the committed lockfile.
+## CI audit policy
 
-## Current finding
+- The full audit gate fails on any reported finding, malformed or contradictory
+  audit output, or execution failure. There are no active exceptions.
+- CI preserves the full audit report, including development dependencies, as an
+  artifact and separately checks production dependencies at high severity.
+- CI uses read-only repository access, no saved checkout credentials, no
+  deployment, and a bounded job timeout.
+- Keep development servers private and avoid running builds against untrusted
+  source or configuration on a privileged machine.
 
-`npm audit` reports five high-severity package entries caused by one advisory:
-[GHSA-fc5q-39xc-vjpf](https://github.com/advisories/GHSA-fc5q-39xc-vjpf), a
-regular-expression denial of service in picomatch. The dependency path is the
-Vite development/build toolchain, including tinyglobby, fdir, and the React plugin.
-These are not five independent vulnerabilities.
+## Retired picomatch exception
 
-The installed picomatch version and current registry latest are both 4.0.7.
-The advisory lists no patched version. Vite 8.3.8 also depends on picomatch
-`^4.0.7`; updating Vite alone does not resolve this advisory. The major downgrades
-suggested by `npm audit fix --force` have not been applied: a lower audit count
-would not by itself establish a compatible or safer toolchain.
+GitHub withdrew [GHSA-fc5q-39xc-vjpf](https://github.com/advisories/GHSA-fc5q-39xc-vjpf)
+on November 18, 2026. The previously reported five package entries all traced
+to this one advisory in the development toolchain. On December 10, 2026, the
+full and production-only npm audits reported zero known findings against the
+committed lockfile. The exception was removed without changing dependencies.
+This does not establish that the application has no vulnerabilities.
 
-`npm audit --omit=dev` reports zero known findings at this review. The Docker
-runtime stage already omits development dependencies and serves the built app
-with Express. This is a dependency-graph observation, not proof that a deployed
-container is configured that way or that the application has no vulnerabilities.
-
-## Handling while awaiting an upstream fix
-
-- Do not accept untrusted glob patterns into build tooling or run builds against
-  untrusted source/configuration on a privileged machine.
-- Keep development servers private; do not use Vite as the production server.
-- CI uses unprivileged pull-request execution with read-only repository access,
-  no saved checkout credentials, no deployment, and a bounded job timeout.
-- CI records the full audit report, including development dependencies, as an
-  artifact. An advisory does not disappear because the production audit passes.
-- CI blocks on high or critical findings in production dependencies. The full audit gate permits only the exact recorded advisory and affected audit findings,
-  package versions, and development-only lockfile classification through a
-  reviewed exception expiring 2026-12-18. New or changed findings, malformed
-  reports, audit execution errors, and expiry fail the gate. This is not risk
-  acceptance on behalf of every consumer or deployment.
-
-## Recheck and close
-
-Run `npm run audit:dependencies` and `npm audit --omit=dev` after dependency changes. When an
-upstream patched version becomes available, update the narrowest compatible
-lockfile dependency, run the full tests, instruction evaluation and build with
-`.nvmrc`, then re-audit. Record remaining findings rather than claiming security
-clearance from a passing build.
-
-The exception lives in `scripts/dependency-audit-exception.json`. A clean audit
-passes even after expiry and requests removal of the obsolete exception. Any
-extension or graph change requires explicit review, not an automatic renewal.
+After dependency changes, run `npm run audit:dependencies`,
+`npm audit --omit=dev --audit-level=high`, and `npm run verify` with the Node
+version in `.nvmrc`. Review any new findings rather than bypassing the gate.

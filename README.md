@@ -222,6 +222,6 @@ working effectively in the repo.
 
 ## Dependency Security
 
-See the [dependency security review](docs/dependency-security.md) for the current
-picomatch development-tool advisory, production-only audit result, and explicit
-limitations. CI preserves the full dependency audit, not just production results.
+See the [dependency security review](docs/dependency-security.md) for CI audit
+requirements and the retired picomatch exception. CI preserves the full audit
+report, including development dependencies.
