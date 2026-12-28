@@ -36,6 +36,15 @@ function run() {
   assert.strictEqual(blocked.status, "blocked");
   assert.deepStrictEqual(blocked.blockers.map(({ control }) => control), ["contextInheritance"]);
 
+  const readOnlyEnforcement = adapter.enforcement.readOnly;
+  adapter.enforcement.readOnly = "unsupported";
+  fs.writeFileSync(adapterPath, `${JSON.stringify(adapter, null, 2)}\n`);
+
+  const combinedBlocked = resolveAgentPlan({ root: tempRoot, provider: "generic", profile: "documentation" });
+  assert.strictEqual(combinedBlocked.status, "blocked");
+  assert.deepStrictEqual(combinedBlocked.blockers.map(({ control }) => control), ["contextInheritance", "readOnly"]);
+
+  adapter.enforcement.readOnly = readOnlyEnforcement;
   adapter.enforcement.contextInheritance = "orchestrator";
   adapter.enforcement.humanApproval = "unsupported";
   fs.writeFileSync(adapterPath, `${JSON.stringify(adapter, null, 2)}\n`);
