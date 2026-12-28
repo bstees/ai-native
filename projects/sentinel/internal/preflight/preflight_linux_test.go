@@ -12,12 +12,25 @@ import (
 
 func healthy() snapshot {
 	return snapshot{
-		uid: 65532, gid: 65532, uidMap: "0 1000 1\n1 100000 65536\n", gidMap: "0 1000 1\n1 100000 65536\n",
+		devices: map[string]bool{}, uid: 65532, gid: 65532, uidMap: "0 1000 1\n1 100000 65536\n", gidMap: "0 1000 1\n1 100000 65536\n",
 		status: "CapInh:\t0000\nCapPrm:\t0000\nCapEff:\t0000\nCapBnd:\t0000\nCapAmb:\t0000\nNoNewPrivs:\t1\nSeccomp:\t2\n",
 		mounts: "1 0 0:1 / / ro - overlay overlay ro\n2 1 0:2 /home/runner/repo /target ro,noexec,nodev,nosuid - ext4 /dev/test ro\n3 1 0:3 / /proc rw - proc proc rw\n4 1 0:4 / /sys ro - sysfs sysfs ro\n5 4 0:5 / /sys/fs/cgroup ro - cgroup2 cgroup ro\n6 1 0:6 / /dev ro - tmpfs tmpfs ro\n",
 		netdev: "Inter-| Receive | Transmit\n lo: 0\n", memory: "268435456", pids: "64", swap: "0", cpu: "100000 100000",
 		env:         []string{"HOME=/nonexistent", "PATH=/", "TERM=dumb", "container=podman"},
 		cloneDenied: true, clone3Denied: true, socketDenied: true, imageSafe: true,
+	}
+}
+func TestStandardDeviceMounts(t *testing.T) {
+	s := healthy()
+	for p := range standardDevices {
+		s.mounts += "7 6 0:7 " + strings.TrimPrefix(p, "/dev") + " " + p + " rw - devtmpfs udev rw\n"
+		s.devices[p] = true
+	}
+	s.mounts += "8 4 0:8 / /sys/dev/block ro - tmpfs tmpfs ro\n"
+	s.mounts += "9 3 0:9 /null /proc/kcore ro - devtmpfs udev rw\n"
+	s.devices["/proc/kcore"] = true
+	if checks, ok := evaluate(s); !ok {
+		t.Fatalf("expected safe standard devices: %+v", checks)
 	}
 }
 func TestGateSnapshot(t *testing.T) {
@@ -41,6 +54,23 @@ func TestGateSnapshot(t *testing.T) {
 		{"arbitrary proc mount", func(s *snapshot) { s.mounts += "7 3 0:7 /private /proc/secret rw - ext4 /dev/test rw\n" }},
 		{"arbitrary sys mount", func(s *snapshot) { s.mounts += "7 4 0:7 /private /sys/secret ro - ext4 /dev/test ro\n" }},
 		{"fake devpts", func(s *snapshot) { s.mounts += "7 6 0:7 /private /dev/pts rw - ext4 /dev/test rw\n" }},
+		{"fake device", func(s *snapshot) {
+			s.mounts += "7 6 0:7 /null /dev/null rw - ext4 /dev/test rw\n"
+			s.devices["/dev/null"] = true
+		}},
+		{"wrong device identity", func(s *snapshot) { s.mounts += "7 6 0:7 /null /dev/null rw - devtmpfs udev rw\n" }},
+		{"wrong device root", func(s *snapshot) {
+			s.mounts += "7 6 0:7 /zero /dev/null rw - devtmpfs udev rw\n"
+			s.devices["/dev/null"] = true
+		}},
+		{"arbitrary device", func(s *snapshot) {
+			s.mounts += "7 6 0:7 /sda /dev/sda rw - devtmpfs udev rw\n"
+			s.devices["/dev/sda"] = true
+		}},
+		{"writable proc mask", func(s *snapshot) {
+			s.mounts += "7 3 0:7 /null /proc/kcore rw - devtmpfs udev rw\n"
+			s.devices["/proc/kcore"] = true
+		}},
 		{"fake hostname", func(s *snapshot) { s.mounts += "7 1 0:7 /private/hostname /etc/hostname ro - ext4 /dev/test ro\n" }},
 		{"unsafe executable", func(s *snapshot) { s.imageSafe = false }},
 		{"swap unbounded", func(s *snapshot) { s.swap = "max" }},
@@ -90,12 +120,12 @@ func TestActualConfinement(t *testing.T) {
 				continue
 			}
 			root, p, fs, source := f[3], f[4], f[split+1], f[split+2]
-			known := []string{"/", "/target", "/proc", "/proc/asound", "/proc/bus", "/proc/fs", "/proc/irq", "/proc/sys", "/proc/sysrq-trigger", "/proc/acpi", "/proc/scsi", "/proc/kcore", "/proc/keys", "/proc/latency_stats", "/proc/sched_debug", "/proc/timer_list", "/proc/timer_stats", "/sys", "/sys/firmware", "/sys/fs/selinux", "/sys/devices/virtual/powercap", "/sys/fs/cgroup", "/dev", "/dev/pts", "/dev/mqueue", "/dev/shm", "/etc/hostname", "/etc/hosts", "/etc/resolv.conf", "/run/.containerenv", "/tmp", "/run", "/var/tmp"}
+			known := []string{"/", "/target", "/proc", "/proc/asound", "/proc/bus", "/proc/fs", "/proc/irq", "/proc/sys", "/proc/sysrq-trigger", "/proc/acpi", "/proc/scsi", "/proc/kcore", "/proc/keys", "/proc/latency_stats", "/proc/sched_debug", "/proc/timer_list", "/proc/timer_stats", "/sys", "/sys/firmware", "/sys/fs/selinux", "/sys/devices/virtual/powercap", "/sys/dev/block", "/dev/null", "/dev/zero", "/dev/full", "/dev/random", "/dev/urandom", "/dev/tty", "/sys/fs/cgroup", "/dev", "/dev/pts", "/dev/mqueue", "/dev/shm", "/etc/hostname", "/etc/hosts", "/etc/resolv.conf", "/run/.containerenv", "/tmp", "/run", "/var/tmp"}
 			if !slices.Contains(known, p) {
 				p = "unknown:" + report.Hash([]byte(p))
 			}
 			rclass := "other"
-			if root == "/" || root == "/null" {
+			if root == "/" || isOneOf(root, "/null", "/zero", "/full", "/random", "/urandom", "/tty") {
 				rclass = root
 			} else if storageGenerated(root, "hostname") || storageGenerated(root, ".containerenv") {
 				rclass = "generated"
@@ -107,15 +137,23 @@ func TestActualConfinement(t *testing.T) {
 			src := "other"
 			if strings.HasPrefix(source, "/dev/") {
 				src = "device"
-			} else if isOneOf(source, "tmpfs", "proc", "sysfs", "cgroup", "cgroup2", "overlay", "fuse-overlayfs", "fuse.fuse-overlayfs", "mqueue", "devpts", "shm") {
+			} else if isOneOf(source, "tmpfs", "proc", "sysfs", "cgroup", "cgroup2", "overlay", "fuse-overlayfs", "fuse.fuse-overlayfs", "mqueue", "devpts", "shm", "udev", "devtmpfs") {
 				src = source
 			}
-			if !isOneOf(fs, "tmpfs", "proc", "sysfs", "cgroup2", "overlay", "fuse-overlayfs", "fuse.fuse-overlayfs", "mqueue", "devpts", "ext4", "xfs", "btrfs") {
+			if !isOneOf(fs, "tmpfs", "proc", "sysfs", "cgroup2", "overlay", "fuse-overlayfs", "fuse.fuse-overlayfs", "mqueue", "devpts", "ext4", "xfs", "btrfs", "devtmpfs") {
 				fs = "other"
 			}
-			t.Logf("mount dest=%s fs=%s src=%s root=%s ro=%t", p, fs, src, rclass, opt(f[5], "ro"))
+			t.Logf("mount dest=%s fs=%s src=%s root=%s ro=%t knownChar=%t", p, fs, src, rclass, opt(f[5], "ro"), deviceNodes()[p])
 		}
 		t.Logf("cgroup memory=%q swap=%q pids=%q cpu=%q", strings.TrimSpace(read("/sys/fs/cgroup/memory.max")), strings.TrimSpace(read("/sys/fs/cgroup/memory.swap.max")), strings.TrimSpace(read("/sys/fs/cgroup/pids.max")), strings.TrimSpace(read("/sys/fs/cgroup/cpu.max")))
+		for _, name := range []string{"uid", "gid"} {
+			for _, line := range strings.Split(strings.TrimSpace(read("/proc/self/"+name+"_map")), "\n") {
+				f := strings.Fields(line)
+				if len(f) == 3 {
+					t.Logf("%s map inside=%s outsideZero=%t count=%s", name, f[0], f[1] == "0", f[2])
+				}
+			}
+		}
 		t.Fatalf("container preflight rejected")
 	}
 	for _, p := range []string{"/sentinel-write-canary", "/target/sentinel-write-canary", "/tmp/sentinel-write-canary", "/run/sentinel-write-canary", "/dev/shm/sentinel-write-canary"} {

@@ -16,6 +16,7 @@ type snapshot struct {
 	uid, gid                                                        int
 	status, uidMap, gidMap, mounts, netdev, memory, pids, cpu, swap string
 	env                                                             []string
+	devices                                                         map[string]bool
 	cloneDenied, clone3Denied, socketDenied, imageSafe              bool
 }
 
@@ -40,7 +41,7 @@ func Run() (checks []report.Check, ok bool) {
 		uidMap: read("/proc/self/uid_map"), gidMap: read("/proc/self/gid_map"),
 		mounts: read("/proc/self/mountinfo"), netdev: read("/proc/net/dev"),
 		memory: read("/sys/fs/cgroup/memory.max"), swap: read("/sys/fs/cgroup/memory.swap.max"), pids: read("/sys/fs/cgroup/pids.max"), cpu: read("/sys/fs/cgroup/cpu.max"),
-		env: os.Environ(), imageSafe: imageFilesSafe(), cloneDenied: cloneErr == syscall.EPERM, clone3Denied: clone3Err == syscall.EPERM, socketDenied: socketErr == syscall.EPERM,
+		env: os.Environ(), devices: deviceNodes(), imageSafe: imageFilesSafe(), cloneDenied: cloneErr == syscall.EPERM, clone3Denied: clone3Err == syscall.EPERM, socketDenied: socketErr == syscall.EPERM,
 	})
 }
 func statusField(s, key string) string {
@@ -136,7 +137,44 @@ func storageGenerated(root, name string) bool {
 	}
 	return false
 }
-func mountChecks(s string) (rootRO, targetRO, extrasOK bool) {
+
+// The rootless OCI runtime bind-mounts only these six standard character
+// devices from its devtmpfs. Validate their kernel device identity, not names
+// or permissions alone. All other devices and arbitrary bind mounts fail.
+var standardDevices = map[string][2]uint64{
+	"/dev/null": {1, 3}, "/dev/zero": {1, 5}, "/dev/full": {1, 7},
+	"/dev/random": {1, 8}, "/dev/urandom": {1, 9}, "/dev/tty": {5, 0},
+}
+var maskedNullPaths = []string{"/proc/kcore", "/proc/keys", "/proc/latency_stats", "/proc/sched_debug", "/proc/timer_list", "/proc/timer_stats"}
+
+func charDevice(p string, major, minor uint64) bool {
+	info, e := os.Lstat(p)
+	if e != nil {
+		return false
+	}
+	st, ok := info.Sys().(*syscall.Stat_t)
+	if !ok || st.Mode&syscall.S_IFMT != syscall.S_IFCHR {
+		return false
+	}
+	// Linux new_encode_dev layout: 12-bit major and 20-bit minor.
+	d := uint64(st.Rdev)
+	return ((d>>8)&0xfff)|((d>>32)&0xfffff000) == major &&
+		((d&0xff)|((d>>12)&0xffffff00)) == minor
+}
+func deviceNodes() map[string]bool {
+	result := map[string]bool{}
+	for p, number := range standardDevices {
+		result[p] = charDevice(p, number[0], number[1])
+	}
+	for _, p := range maskedNullPaths {
+		result[p] = charDevice(p, 1, 3)
+	}
+	return result
+}
+func deviceSource(fs, source string) bool {
+	return (fs == "devtmpfs" && isOneOf(source, "udev", "devtmpfs")) || (fs == "tmpfs" && source == "tmpfs")
+}
+func mountChecks(s string, devices map[string]bool) (rootRO, targetRO, extrasOK bool) {
 	if s == "" {
 		return false, false, false
 	}
@@ -175,17 +213,19 @@ func mountChecks(s string) (rootRO, targetRO, extrasOK bool) {
 			valid = root == "/" && fs == "proc" && source == "proc"
 		case "/proc/asound", "/proc/bus", "/proc/fs", "/proc/irq", "/proc/sys", "/proc/sysrq-trigger":
 			valid = ro && root == strings.TrimPrefix(p, "/proc") && fs == "proc" && source == "proc"
-		case "/proc/acpi", "/proc/scsi", "/sys/firmware", "/sys/fs/selinux", "/sys/devices/virtual/powercap":
+		case "/proc/acpi", "/proc/scsi", "/sys/firmware", "/sys/fs/selinux", "/sys/devices/virtual/powercap", "/sys/dev/block":
 			valid = ro && root == "/" && fs == "tmpfs" && source == "tmpfs"
 		case "/proc/kcore", "/proc/keys", "/proc/latency_stats", "/proc/sched_debug", "/proc/timer_list", "/proc/timer_stats":
 			// OCI may bind-mask these files with /dev/null. It is not persistent storage.
-			valid = root == "/null" && fs == "tmpfs" && source == "tmpfs"
+			valid = ro && root == "/null" && deviceSource(fs, source) && devices[p]
 		case "/sys":
 			valid = ro && root == "/" && fs == "sysfs" && source == "sysfs"
 		case "/sys/fs/cgroup":
 			valid = ro && root == "/" && fs == "cgroup2" && isOneOf(source, "cgroup", "cgroup2")
 		case "/dev":
 			valid = ro && root == "/" && fs == "tmpfs" && source == "tmpfs"
+		case "/dev/null", "/dev/zero", "/dev/full", "/dev/random", "/dev/urandom", "/dev/tty":
+			valid = root == strings.TrimPrefix(p, "/dev") && deviceSource(fs, source) && devices[p]
 		case "/dev/pts":
 			valid = root == "/" && fs == "devpts" && source == "devpts"
 		case "/dev/mqueue":
@@ -243,7 +283,7 @@ func envOK(env []string) bool {
 	return true
 }
 func evaluate(s snapshot) ([]report.Check, bool) {
-	root, target, extras := mountChecks(s.mounts)
+	root, target, extras := mountChecks(s.mounts, s.devices)
 	all := true
 	checks := []report.Check{}
 	add := func(id string, passed bool) {
