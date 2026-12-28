@@ -1,0 +1,693 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Sentinel structured report v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "operation",
+    "status",
+    "ruleIdentity",
+    "coverage",
+    "findings",
+    "skipped",
+    "testOutcomes",
+    "elapsedMs"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "operation": {
+      "enum": [
+        "scan",
+        "inspect"
+      ]
+    },
+    "status": {
+      "enum": [
+        "pass",
+        "review",
+        "block",
+        "incomplete"
+      ]
+    },
+    "ruleIdentity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "sha256",
+        "count"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "enum": [
+            0,
+            1
+          ]
+        },
+        "sha256": {
+          "anyOf": [
+            {
+              "const": ""
+            },
+            {
+              "$ref": "#/$defs/sha256"
+            }
+          ]
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "complete",
+        "filesSeen",
+        "filesScanned",
+        "bytesScanned",
+        "skippedCount",
+        "fingerprint"
+      ],
+      "properties": {
+        "complete": {
+          "type": "boolean"
+        },
+        "filesSeen": {
+          "$ref": "#/$defs/count"
+        },
+        "filesScanned": {
+          "$ref": "#/$defs/count"
+        },
+        "bytesScanned": {
+          "$ref": "#/$defs/count"
+        },
+        "skippedCount": {
+          "$ref": "#/$defs/count"
+        },
+        "fingerprint": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "maxItems": 5000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "ruleId",
+          "severity",
+          "path",
+          "byteOffset",
+          "line",
+          "byteColumn"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/sha256"
+          },
+          "ruleId": {
+            "type": "string",
+            "pattern": "^SNT-R[0-9]{3}$"
+          },
+          "severity": {
+            "enum": [
+              "review",
+              "block"
+            ]
+          },
+          "path": {
+            "type": "string"
+          },
+          "byteOffset": {
+            "$ref": "#/$defs/count"
+          },
+          "line": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "byteColumn": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "skipped": {
+      "type": "array",
+      "maxItems": 1000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "reason"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "testOutcomes": {
+      "type": "array",
+      "maxItems": 9,
+      "minItems": 9,
+      "prefixItems": [
+        {
+          "allOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "outcome"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^SNT-P00[1-9]-[a-z-]+$"
+                },
+                "outcome": {
+                  "enum": [
+                    "passed",
+                    "failed"
+                  ]
+                }
+              }
+            },
+            {
+              "properties": {
+                "id": {
+                  "const": "SNT-P001-nonroot"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "outcome"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^SNT-P00[1-9]-[a-z-]+$"
+                },
+                "outcome": {
+                  "enum": [
+                    "passed",
+                    "failed"
+                  ]
+                }
+              }
+            },
+            {
+              "properties": {
+                "id": {
+                  "const": "SNT-P002-rootless-maps"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "outcome"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^SNT-P00[1-9]-[a-z-]+$"
+                },
+                "outcome": {
+                  "enum": [
+                    "passed",
+                    "failed"
+                  ]
+                }
+              }
+            },
+            {
+              "properties": {
+                "id": {
+                  "const": "SNT-P003-capabilities"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "outcome"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^SNT-P00[1-9]-[a-z-]+$"
+                },
+                "outcome": {
+                  "enum": [
+                    "passed",
+                    "failed"
+                  ]
+                }
+              }
+            },
+            {
+              "properties": {
+                "id": {
+                  "const": "SNT-P004-nnp-seccomp"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "outcome"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^SNT-P00[1-9]-[a-z-]+$"
+                },
+                "outcome": {
+                  "enum": [
+                    "passed",
+                    "failed"
+                  ]
+                }
+              }
+            },
+            {
+              "properties": {
+                "id": {
+                  "const": "SNT-P005-readonly-mounts"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "outcome"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^SNT-P00[1-9]-[a-z-]+$"
+                },
+                "outcome": {
+                  "enum": [
+                    "passed",
+                    "failed"
+                  ]
+                }
+              }
+            },
+            {
+              "properties": {
+                "id": {
+                  "const": "SNT-P006-netns"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "outcome"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^SNT-P00[1-9]-[a-z-]+$"
+                },
+                "outcome": {
+                  "enum": [
+                    "passed",
+                    "failed"
+                  ]
+                }
+              }
+            },
+            {
+              "properties": {
+                "id": {
+                  "const": "SNT-P007-process-denial"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "outcome"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^SNT-P00[1-9]-[a-z-]+$"
+                },
+                "outcome": {
+                  "enum": [
+                    "passed",
+                    "failed"
+                  ]
+                }
+              }
+            },
+            {
+              "properties": {
+                "id": {
+                  "const": "SNT-P008-cgroup-limits"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "outcome"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^SNT-P00[1-9]-[a-z-]+$"
+                },
+                "outcome": {
+                  "enum": [
+                    "passed",
+                    "failed"
+                  ]
+                }
+              }
+            },
+            {
+              "properties": {
+                "id": {
+                  "const": "SNT-P009-environment"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "items": false
+    },
+    "elapsedMs": {
+      "$ref": "#/$defs/count"
+    },
+    "failure": {
+      "type": "string"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "failure"
+        ]
+      },
+      "then": {
+        "properties": {
+          "status": {
+            "const": "block"
+          },
+          "coverage": {
+            "properties": {
+              "complete": {
+                "const": false
+              },
+              "filesSeen": {
+                "const": 0
+              },
+              "filesScanned": {
+                "const": 0
+              }
+            }
+          },
+          "findings": {
+            "maxItems": 0
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "ruleIdentity": {
+            "properties": {
+              "schemaVersion": {
+                "const": 1
+              },
+              "sha256": {
+                "$ref": "#/$defs/sha256"
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          },
+          "testOutcomes": {
+            "minItems": 9,
+            "items": {
+              "properties": {
+                "outcome": {
+                  "const": "passed"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "pass"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "failure"
+          ]
+        },
+        "allOf": [
+          {
+            "properties": {
+              "coverage": {
+                "properties": {
+                  "complete": {
+                    "const": true
+                  },
+                  "skippedCount": {
+                    "const": 0
+                  }
+                }
+              },
+              "skipped": {
+                "maxItems": 0
+              }
+            }
+          },
+          {
+            "properties": {
+              "findings": {
+                "maxItems": 0
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "review"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "failure"
+          ]
+        },
+        "allOf": [
+          {
+            "properties": {
+              "coverage": {
+                "properties": {
+                  "complete": {
+                    "const": true
+                  },
+                  "skippedCount": {
+                    "const": 0
+                  }
+                }
+              },
+              "skipped": {
+                "maxItems": 0
+              }
+            }
+          },
+          {
+            "properties": {
+              "findings": {
+                "minItems": 1,
+                "items": {
+                  "properties": {
+                    "severity": {
+                      "const": "review"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "block"
+          }
+        },
+        "not": {
+          "required": [
+            "failure"
+          ]
+        }
+      },
+      "then": {
+        "allOf": [
+          {
+            "properties": {
+              "coverage": {
+                "properties": {
+                  "complete": {
+                    "const": true
+                  },
+                  "skippedCount": {
+                    "const": 0
+                  }
+                }
+              },
+              "skipped": {
+                "maxItems": 0
+              }
+            }
+          },
+          {
+            "properties": {
+              "findings": {
+                "contains": {
+                  "properties": {
+                    "severity": {
+                      "const": "block"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "incomplete"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "failure"
+          ]
+        },
+        "properties": {
+          "coverage": {
+            "properties": {
+              "complete": {
+                "const": false
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    }
+  }
+}

@@ -1,0 +1,9 @@
+# scratch has no external base image, shell, package manager, or writable app data.
+# The launcher constructs a dedicated context with exactly these reviewed inputs:
+# the checksum-verified Go build output, declarative rules, and this Containerfile.
+FROM scratch
+COPY --chown=0:0 sentinel /sentinel
+COPY --chown=0:0 default.json /rules/default.json
+USER 65532:65532
+WORKDIR /
+ENTRYPOINT ["/sentinel"]
