@@ -1,0 +1,303 @@
+{
+  "contractVersion": 1,
+  "taskId": "AIN-2026-12-28-01",
+  "revision": 3,
+  "status": "approved",
+  "goal": "Deliver Sentinel Foundation v0.1, a usable deterministic Go security scanner with verified rootless Podman confinement and reusable specification and evidence conventions. Issued 2026-12-28.",
+  "repository": {
+    "name": "bstees/ai-native",
+    "revision": "b5cc22a71e232eabed744b1b6a70af5435817146",
+    "branch": "codex/ain-2026-12-28-01-sentinel-foundation"
+  },
+  "scope": {
+    "included": [
+      "New self-contained Sentinel project; exact paths below",
+      "CLI scan and inspect, declarative rules and inert tests, security preflight, minimal OCI packaging, structured reporting, human-readable specs",
+      "Contract stored at projects/sentinel/contracts/ain-2026-12-28-01.rev2.task-contract.json",
+      "External evidence in durable draft PR comment: AIN-2026-12-28-01 rev 3 - final task evidence bundle",
+      "Preserve the approved revision 2 contract byte-for-byte. Store revision 3 separately at projects/sentinel/contracts/ain-2026-12-28-01.rev3.task-contract.json. Replace the raw self-scan verification receipt with an exit-aware verification wrapper in the already approved tests/verify.sh. The wrapper verifies exact tracked-tree archive inventory and bytes, runs the unchanged CLI, validates schema/status/exit/coverage and reports findings and the known three symlink rejections without claiming safety."
+    ],
+    "excluded": [
+      "AI analyst, live hostile executable testing, automatic rule promotion, dashboard, HTTP service, consumer rollout, changes to existing CI or other projects",
+      "External skills installation or execution; runtime interception of all agent context; unsupported platform native execution"
+    ],
+    "expectedChangedPaths": [
+      "projects/sentinel/README.md",
+      "projects/sentinel/ROADMAP.md",
+      "projects/sentinel/specs/README.md",
+      "projects/sentinel/specs/foundation.md",
+      "projects/sentinel/architecture/threat-model.md",
+      "projects/sentinel/go.mod",
+      "projects/sentinel/cmd/sentinel/main.go",
+      "projects/sentinel/internal/scan/scan.go",
+      "projects/sentinel/internal/scan/scan_test.go",
+      "projects/sentinel/internal/scan/fuzz_test.go",
+      "projects/sentinel/internal/preflight/preflight_linux.go",
+      "projects/sentinel/internal/preflight/preflight_linux_test.go",
+      "projects/sentinel/internal/report/report.go",
+      "projects/sentinel/internal/report/report_test.go",
+      "projects/sentinel/rules/default.json",
+      "projects/sentinel/schemas/rule.schema.json",
+      "projects/sentinel/schemas/fixture.schema.json",
+      "projects/sentinel/schemas/report.schema.json",
+      "projects/sentinel/testdata/cases.json",
+      "projects/sentinel/Containerfile",
+      "projects/sentinel/bin/sentinel",
+      "projects/sentinel/tests/confinement.sh",
+      "projects/sentinel/tests/verify.sh",
+      "projects/sentinel/contracts/ain-2026-12-28-01.rev2.task-contract.json",
+      "projects/sentinel/contracts/ain-2026-12-28-01.rev3.task-contract.json"
+    ],
+    "excludedPaths": [
+      "All repository paths outside the exact expectedChangedPaths set, including .github/, .agents/, assets/, scripts/, tests/, planning/, package.json and package-lock.json"
+    ]
+  },
+  "sourceEvidence": [
+    {
+      "id": "SRC-001",
+      "source": "User-approved Sentinel design discussion, 2026-12-28",
+      "claim": "Deterministic Go scanner, rootless Podman, safe red/green testing, simple invocation, structured reporting and spec backlog are requested.",
+      "limitations": "Design agreement is not empirical security validation.",
+      "evidenceRefs": [
+        "Current conversation"
+      ]
+    },
+    {
+      "id": "SRC-002",
+      "source": "https://research.jfrog.com/post/leaderboardcoup-skills-sh-campaign-windows-infostealer/",
+      "claim": "Previously discussed external skill supply-chain research motivates inert inspection and provenance.",
+      "limitations": "Not independently re-fetched in this contract session; does not establish scanner effectiveness.",
+      "evidenceRefs": [
+        "December 25 brief in current conversation"
+      ]
+    },
+    {
+      "id": "SRC-003",
+      "source": "https://github.com/bstees/ai-native/blob/main/decisions/weekly-digest-backlog.md",
+      "claim": "AF-007 and AF-006 provide governance and failure-learning foundations.",
+      "limitations": "Remote inspection does not cover unpublished local changes.",
+      "evidenceRefs": [
+        "AF-007",
+        "AF-006"
+      ]
+    },
+    {
+      "id": "SRC-004",
+      "source": "AI Native PR #8 and PR #9 merges; exact main CI, 2026-12-28",
+      "claim": "Main moved from the approved revision 1 base to b5cc22a71e232eabed744b1b6a70af5435817146. PR #8 removed the withdrawn audit exception; PR #9 supplied scoped lockfile updates and routing regression tests. Exact main CI passed, and the base diff has no Sentinel paths.",
+      "limitations": "CI covers existing repository checks only, not future Sentinel code or confinement. Recheck main and branch collisions before edits.",
+      "evidenceRefs": [
+        "https://github.com/bstees/ai-native/pull/8",
+        "https://github.com/bstees/ai-native/pull/9",
+        "https://github.com/bstees/ai-native/actions/runs/52380053726",
+        "https://github.com/bstees/ai-native/commit/b5cc22a71e232eabed744b1b6a70af5435817146"
+      ]
+    },
+    {
+      "id": "SRC-005",
+      "source": "Exact implementation 2f383bbc61474c02585e8be3bf4d1eb8739d9388 Linux verification and repository evidence validator",
+      "claim": "All nine rootless confinement checks, synthetic CLI tests, Go tests, fuzz and mutations passed. Exact archive self-scan processed 269 regular files, 1,290,191 bytes, rejected 3 tracked symlinks and returned exit 3 as required; 16 detections were reviewed as expected fixture/rule definitions. The existing evidence validator requires all frozen commands to return zero for verified disposition, so the raw scan command cannot honestly be marked passed with exit zero.",
+      "limitations": "The observed evidence applies only to revision 2 implementation bytes. The exit-aware wrapper must separately assert the exact tracked inventory, status/exit, intentional skips, rule identity and findings, and return nonzero for any unexpected coverage gap or validation failure. Must repeat on final revision 3 head.",
+      "evidenceRefs": [
+        "https://github.com/bstees/ai-native/actions/runs/52386809418/job/162041033204",
+        "https://github.com/bstees/ai-native/commit/2f383bbc61474c02585e8be3bf4d1eb8739d9388",
+        "scripts/validate-task-evidence.js"
+      ]
+    }
+  ],
+  "risks": [
+    {
+      "id": "RISK-001",
+      "statement": "Pattern matching misses novel semantic threats; no safety guarantee."
+    },
+    {
+      "id": "RISK-002",
+      "statement": "Container escape and host sharing risks remain; stop if actual confinement cannot be proven."
+    },
+    {
+      "id": "RISK-003",
+      "statement": "Podman absent in current session; delivery needs suitable environment and independent reviewer."
+    },
+    {
+      "id": "RISK-004",
+      "statement": "PR #8 and #9 merged after revision 1 approval. The revision 2 baseline is pinned to exact green main; stop if it changes or Sentinel path collisions appear before delivery."
+    },
+    {
+      "id": "RISK-005",
+      "statement": "Subprocess denial requires OS enforcement; lack of shell alone is insufficient. No weakening permitted."
+    },
+    {
+      "id": "RISK-006",
+      "statement": "Raw self-scan intentionally returns exit 3 for symlink rejection; wrapper must verify the exact expected outcome rather than mask or downgrade failures. Do not misrecord raw exit code as zero."
+    }
+  ],
+  "verificationCommands": [
+    "npm ci --ignore-scripts",
+    "npm run verify",
+    "npm run audit:dependencies",
+    "npm audit --omit=dev --audit-level=high",
+    "cd projects/sentinel && GOTOOLCHAIN=local CGO_ENABLED=0 go test ./...",
+    "cd projects/sentinel && GOTOOLCHAIN=local CGO_ENABLED=0 go test ./internal/scan -run=^$ -fuzz=FuzzScan -fuzztime=30s",
+    "bash projects/sentinel/tests/verify.sh",
+    "bash projects/sentinel/tests/confinement.sh",
+    "bash projects/sentinel/tests/verify.sh --self-scan",
+    "git diff --check b5cc22a71e232eabed744b1b6a70af5435817146 HEAD",
+    "npm run validate:task-contract -- projects/sentinel/contracts/ain-2026-12-28-01.rev2.task-contract.json",
+    "npm run validate:task-contract -- projects/sentinel/contracts/ain-2026-12-28-01.rev3.task-contract.json",
+    "npm run validate:task-evidence -- \"$AIN_EVIDENCE_FILE\""
+  ],
+  "constraints": [
+    {
+      "id": "CON-001",
+      "statement": "Zero third-party Go dependencies; pin and verify Go and OCI build inputs; CGO disabled; no unsafe, dynamic evaluation or plugins."
+    },
+    {
+      "id": "CON-002",
+      "statement": "Scanner has no subprocess or network operations; launcher alone may invoke pinned Podman; enforce confinement externally and verify before input."
+    },
+    {
+      "id": "CON-003",
+      "statement": "No secrets, host sockets, broad host mounts, real malicious executables or external skills; synthetic tests only."
+    },
+    {
+      "id": "CON-004",
+      "statement": "Freeze independent fixtures before implementation; no blanket suppression or weakening; record deviations and stop for superseding approval."
+    },
+    {
+      "id": "CON-005",
+      "statement": "No existing CI edits; existing required CI plus separate local Sentinel verification must pass."
+    },
+    {
+      "id": "CON-006",
+      "statement": "Use isolated worktree; exact paths; no changes to primary checkout."
+    },
+    {
+      "id": "CON-007",
+      "statement": "Preserve revision 2 contract byte for byte. Only adjust the existing verification script to implement the exit-aware self-scan wrapper; keep CLI exit semantics, all scanner security controls, frozen criteria, independent fixtures and report findings unchanged. The approved separate Linux verification workflow remains outside the Sentinel branch; record exact runner kernel and OCI runtime versions with final evidence."
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "ASM-001",
+      "statement": "Remote main is b5cc22a71e232eabed744b1b6a70af5435817146 after PR #9 merged and exact-head CI succeeded; recheck before delivery.",
+      "status": "validated",
+      "evidenceRefs": [
+        "https://github.com/bstees/ai-native/commit/b5cc22a71e232eabed744b1b6a70af5435817146",
+        "https://github.com/bstees/ai-native/actions/runs/52380053726"
+      ]
+    },
+    {
+      "id": "ASM-002",
+      "statement": "Suitable rootless Podman environment and independent reviewer can be obtained before delivery.",
+      "status": "unvalidated",
+      "evidenceRefs": []
+    },
+    {
+      "id": "ASM-003",
+      "statement": "The approved Sentinel paths are absent on the pinned revision 2 main, and no matching Sentinel remote branch was found; confirm again before edits.",
+      "status": "validated",
+      "evidenceRefs": [
+        "https://github.com/bstees/ai-native/tree/b5cc22a71e232eabed744b1b6a70af5435817146"
+      ]
+    }
+  ],
+  "acceptanceCriteria": [
+    {
+      "id": "AC-001",
+      "statement": "Document reusable spec convention, stable SNT IDs, happy and failure paths, traceability, Mermaid diagrams, installation and deferred backlog.",
+      "evidenceRequired": [
+        "Human review of specs and traceability to tests"
+      ],
+      "owner": "shared",
+      "frozen": true
+    },
+    {
+      "id": "AC-002",
+      "statement": "Implement bounded deterministic read-only scanner and stdin inspection with strict declarative rules, no executable rules, no target instructions loaded; report suspicious comments, code, skills and agents, hidden characters and authority override indicators; reject malformed rules, symlinks and incomplete coverage without claiming safety.",
+      "evidenceRequired": [
+        "Independent positive, negative, malformed and limit fixtures; red/green evidence"
+      ],
+      "owner": "shared",
+      "frozen": true
+    },
+    {
+      "id": "AC-003",
+      "statement": "Provide simple launcher and minimal scratch OCI image, rootless Podman, non-root identity, no capabilities, no-new-privileges, read-only root and target, no network, bounded resources, no host sockets or secrets; external confinement plus mandatory preflight before reading input; unknown or unsupported environment refuses scan.",
+      "evidenceRequired": [
+        "Synthetic confinement tests prove denied writes, network and subprocess execution; direct insecure invocation rejected; inspect actual runtime restrictions"
+      ],
+      "owner": "shared",
+      "frozen": true
+    },
+    {
+      "id": "AC-004",
+      "statement": "Provide versioned JSON and human output with scan coverage, skipped inputs, finding IDs and locations, fingerprints, elapsed time, rule identity and test outcomes; no raw sensitive text by default; distinguish pass, review, block and incomplete.",
+      "evidenceRequired": [
+        "Schema and CLI regression tests; sample real scan output"
+      ],
+      "owner": "shared",
+      "frozen": true
+    },
+    {
+      "id": "AC-005",
+      "statement": "Use inert declarative fixtures, trusted test runner, native Go unit and fuzz tests, independently frozen expected results and selected detection mutations; no generated executable threats.",
+      "evidenceRequired": [
+        "Fail-before/pass-after or documented new-feature baseline rationale; mutation and fuzz results"
+      ],
+      "owner": "shared",
+      "frozen": true
+    },
+    {
+      "id": "AC-006",
+      "statement": "Scan AI Native and Sentinel itself without blanket test exclusions; independently classify expected fixture findings and unresolved findings; no clean-scan safety claim.",
+      "evidenceRequired": [
+        "Commit-bound self-scan report, coverage and independent disposition"
+      ],
+      "owner": "shared",
+      "frozen": true
+    },
+    {
+      "id": "AC-007",
+      "statement": "Exact paths, full verification, validated evidence, fresh read-only review and required exact-head CI before ready; no merge.",
+      "evidenceRequired": [
+        "Contract and evidence validator output, final commit and CI links, independent reviewer disposition"
+      ],
+      "owner": "shared",
+      "frozen": true
+    }
+  ],
+  "authority": {
+    "level": "consequential_changes",
+    "allowedActions": [
+      "After exact approval, create isolated worktree and branch, implement exact paths, run synthetic tests and approved build tools, push branch and open one draft PR, repair in-scope failures, mark ready only after all gates pass."
+    ],
+    "prohibitedActions": [
+      "Merge, auto-merge, release, deploy, destructive migration, shared-asset publication, consumer rollout, scope expansion, requirement weakening, security settings changes, real hostile execution, external skill installation"
+    ]
+  },
+  "humanGates": [
+    {
+      "id": "GATE-001",
+      "decision": "Approve exact contract ID, revision, issue date and fingerprint.",
+      "when": "Before any implementation edit.",
+      "status": "approved"
+    },
+    {
+      "id": "GATE-002",
+      "decision": "Approve superseding revision or stop.",
+      "when": "Any unrepairable deviation, baseline mismatch, new path, broader authority or residual security risk.",
+      "status": "pending"
+    },
+    {
+      "id": "GATE-003",
+      "decision": "Human merge decision separately authorized; not granted here.",
+      "when": "After verified ready-for-review PR.",
+      "status": "pending"
+    }
+  ],
+  "approval": {
+    "approvedBy": "Brent Stees",
+    "approvedOn": "2026-12-28",
+    "contractFingerprint": "1a7c8ebf0138286059c3f45fde85ac9c787362c7d2b26d540051a5dbddc8c3f5"
+  }
+}
