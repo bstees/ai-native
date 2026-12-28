@@ -25,6 +25,21 @@ unset CONTAINER_HOST CONTAINER_CONNECTION DOCKER_HOST PODMAN_USERNS
 # mounts, preventing implicit secrets from mounts.conf. The empty hooks directory
 # excludes configured external OCI hooks. Missing/unsupported flags fail closed.
 pod(){ "$PODMAN" --remote=false --default-mounts-file "$tmp/empty-mounts.conf" --hooks-dir "$tmp/empty-hooks" "$@"; }
+# Both Podman's iidfile and image inspect identify the image by its full SHA256;
+# their display formats can differ only by the optional algorithm prefix.
+normalize_image_id(){
+ local raw="$1"
+ [[ "$raw" =~ ^(sha256:)?[0-9a-f]{64}$ ]] || return 1
+ printf '%s\n' "${raw#sha256:}"
+}
+built_image_id(){
+ local stored inspected
+ stored="$(normalize_image_id "$(cat "$tmp/image-id")")" || return 1
+ inspected="$(pod image inspect --format '{{.Id}}' "$stored")" || return 1
+ inspected="$(normalize_image_id "$inspected")" || return 1
+ [[ "$stored" == "$inspected" ]] || return 1
+ printf '%s\n' "$stored"
+}
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
 op="${1:-}"; [[ $# -gt 0 ]] && shift || true
 case "$op" in
@@ -100,9 +115,7 @@ chmod 0555 "$tmp/context/sentinel"; chmod 0444 "$tmp/context/default.json"; chmo
 # produced by this build, not a preexisting tag or caller-selected image.
 tag="localhost/sentinel-foundation:${tmp##*.}"
 pod build --pull=never --network=none --no-cache --force-rm --iidfile "$tmp/image-id" -t "$tag" "$tmp/context" >&2 || die "scratch image build failed"
-image="$(cat "$tmp/image-id")"
-[[ "$image" =~ ^sha256:[0-9a-f]{64}$ ]] || die "invalid OCI image ID"
-[[ "$(pod image inspect --format '{{.Id}}' "$image")" == "$image" ]] || die "image ID inspection failed"
+image="$(built_image_id)" || die "image ID inspection failed"
 # Explicit narrow syscall allowlist, not Podman's much broader default profile.
 # Initial OCI exec is required; exec by itself replaces the same PID. Legacy
 # clone is allowed *only* with CLONE_THREAD; clone3/fork/vfork/socket and
@@ -140,8 +153,7 @@ pod run "${args[@]}" --volume "$tmp/probe-target:/target:ro,nodev,nosuid,noexec,
  chmod 0555 "$tmp/context/sentinel"
  rm -f -- "$tmp/image-id"
  pod build --pull=never --network=none --no-cache --force-rm --iidfile "$tmp/image-id" -t "$tag" "$tmp/context" >&2 || die "scanner image build failed"
- image="$(cat "$tmp/image-id")"
- [[ "$image" =~ ^sha256:[0-9a-f]{64}$ && "$(pod image inspect --format '{{.Id}}' "$image")" == "$image" ]] || die "scanner image ID inspection failed"
+ image="$(built_image_id)" || die "scanner image ID inspection failed"
  args+=(--volume "$target:/target:ro,nodev,nosuid,noexec,private,bind")
 if [[ "$op" == self-test-confinement ]];then
  set +e
