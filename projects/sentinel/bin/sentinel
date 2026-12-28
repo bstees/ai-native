@@ -136,7 +136,7 @@ PROFILE
 # Run unprivileged, no network, no host environment or implicit volumes, no
 # writable scratch. keep-id maps the current host user to the fixed nonroot
 # container UID so private project files can be read without changing modes.
-args=(--rm --pull=never --network=none --dns=none --no-hosts --hostname=sentinel
+args=(--rm --pull=never --network=none --no-hosts --hostname=sentinel
  --userns=keep-id:uid=65532,gid=65532 --user=65532:65532 --passwd=false --pid=private --ipc=none --uts=private --cgroupns=private
  --read-only --read-only-tmpfs=false --cap-drop=all --security-opt=no-new-privileges
  --security-opt "seccomp=$tmp/seccomp.json" --http-proxy=false --unsetenv-all
@@ -157,7 +157,7 @@ pod run "${args[@]}" --volume "$tmp/probe-target:/target:ro,nodev,nosuid,noexec,
  args+=(--volume "$target:/target:ro,nodev,nosuid,noexec,private,bind")
 if [[ "$op" == self-test-confinement ]];then
  set +e
- printf 'Benign synthetic input.' | pod run --rm -i --pull=never --network=none --dns=none --no-hosts --hostname=sentinel --userns=keep-id:uid=65532,gid=65532 --user=65532:65532 --passwd=false --read-only --read-only-tmpfs=false --cap-drop=all --security-opt=no-new-privileges --http-proxy=false --unsetenv-all --image-volume=ignore "$image" inspect --format json > "$tmp/insecure.json"
+ printf 'Benign synthetic input.' | pod run --rm -i --pull=never --network=none --no-hosts --hostname=sentinel --userns=keep-id:uid=65532,gid=65532 --user=65532:65532 --passwd=false --read-only --read-only-tmpfs=false --cap-drop=all --security-opt=no-new-privileges --http-proxy=false --unsetenv-all --image-volume=ignore "$image" inspect --format json > "$tmp/insecure.json"
  rc=$?
  set -e
  [[ "$rc" == 2 ]] || die "insecure invocation did not return the preflight block status"
