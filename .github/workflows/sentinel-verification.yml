@@ -1,0 +1,55 @@
+name: Sentinel one-time Linux confinement verification
+on:
+  push:
+    branches: [codex/ain-2026-12-28-01-sentinel-verification]
+permissions:
+  contents: read
+jobs:
+  sentinel:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      SENTINEL_SHA: 'a5fa823b24c94082874fd4cc1cce1a6dd425a3ec'
+      GOTOOLCHAIN: local
+      CGO_ENABLED: '0'
+    steps:
+      - name: Verify isolated runtime and exact implementation
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/codex/ain-2026-12-28-01-sentinel-verification
+          test "$(id -u)" -ne 0
+          test "$(stat -fc %T /sys/fs/cgroup)" = cgroup2fs
+          test "$(podman --version)" = 'podman version 4.9.3'
+          test "$(podman info --format '{{.Host.Security.Rootless}}')" = true
+          test "$(podman info --format '{{.Host.CgroupsVersion}}')" = v2
+          podman --version
+          dpkg-query -W podman
+          uname -r
+          podman info --format '{{.Host.OCIRuntime.Version}}'
+          d="$RUNNER_TEMP/sentinel-verify"
+          mkdir -p "$d/toolchain"
+          curl --proto '=https' --proto-redir '=https' -fsSL -o "$d/go.tgz" https://go.dev/dl/go1.27.5.linux-amd64.tar.gz
+          printf '%s  %s\n' 174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91 "$d/go.tgz" | sha256sum --check --strict
+          tar --no-same-owner -xzf "$d/go.tgz" -C "$d/toolchain"
+          export PATH="$d/toolchain/go/bin:$PATH"
+          test "$(go version)" = 'go version go1.27.5 linux/amd64'
+          git init -q "$d/repo"
+          cd "$d/repo"
+          git remote add origin https://github.com/bstees/ai-native.git
+          git fetch --no-tags --depth=2 origin "$GITHUB_SHA"
+          test "$(git rev-parse FETCH_HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse FETCH_HEAD^)" = "$SENTINEL_SHA"
+          test "$(git diff --name-only "$SENTINEL_SHA" FETCH_HEAD)" = '.github/workflows/sentinel-verification.yml'
+          git checkout --detach --quiet "$SENTINEL_SHA"
+          test "$(git rev-parse HEAD)" = "$SENTINEL_SHA"
+          test -z "$(git status --porcelain)"
+          printf 'Verified exact source %s\n' "$SENTINEL_SHA"
+          export SENTINEL_GO_ARCHIVE="$d/go.tgz"
+          npm ci --ignore-scripts
+          bash projects/sentinel/tests/confinement.sh
+          (cd projects/sentinel && GOTOOLCHAIN=local CGO_ENABLED=0 go test ./...)
+          (cd projects/sentinel && GOTOOLCHAIN=local CGO_ENABLED=0 go test ./internal/scan -run=^$ -fuzz=FuzzScan -fuzztime=30s)
+          bash projects/sentinel/tests/verify.sh
+          bash projects/sentinel/tests/verify.sh --self-scan
+          echo 'Exact implementation self-scan wrapper passed (exit 0).'
