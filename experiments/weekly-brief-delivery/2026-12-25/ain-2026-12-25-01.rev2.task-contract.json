@@ -1,0 +1,224 @@
+{
+  "contractVersion": 1,
+  "taskId": "AIN-2026-12-25-01",
+  "revision": 2,
+  "status": "approved",
+  "approval": {
+    "approvedBy": "Brent Stees",
+    "approvedOn": "2026-12-28",
+    "contractFingerprint": "690d46cd29f53c91460a4d5ec78c24dfdb6d31e6cc7a8dd8e82182a73bba027e"
+  },
+  "goal": "Verify that the routing resolver reports both blockers and clear the two dependency findings blocking its approved verification.",
+  "repository": {
+    "name": "bstees/ai-native",
+    "revision": "73adf1d80d95ffb487119401fe2612d6b34e75ef",
+    "branch": "codex/ain-2026-12-25-01-routing-blocker-tests"
+  },
+  "scope": {
+    "included": [
+      "Add one combined-control case to the existing routing test using its temporary generic adapter and documentation profile.",
+      "Keep the original one-control cases and capture the combined and individual blocker outcomes in the pull request evidence.",
+      "Update only the lockfile resolutions for mysql2 3.25.0, Vite 8.3.7, and the transitive entries required by those two versions."
+    ],
+    "excluded": [
+      "Changes to resolver behavior, provider profiles and adapters, shared assets, telemetry, sync, package.json, audit policy, CI configuration, and unrelated dependency resolutions."
+    ],
+    "expectedChangedPaths": [
+      "tests/agent-routing.test.js",
+      "experiments/weekly-brief-delivery/2026-12-25/ain-2026-12-25-01.rev1.task-contract.json",
+      "package-lock.json",
+      "experiments/weekly-brief-delivery/2026-12-25/ain-2026-12-25-01.rev2.task-contract.json"
+    ],
+    "excludedPaths": [
+      "Every tracked path outside the four expected changed paths."
+    ]
+  },
+  "sourceEvidence": [
+    {
+      "id": "SRC-001",
+      "source": "DeepSWE-Pro: Can Coding Agents Complete Long-Horizon Tasks with Interdependent Requirements?",
+      "claim": "The authors report submissions that pass isolated behavior checks but fail joint checks for shared constraints.",
+      "limitations": "Vendor-led preprint on an author-built benchmark. It used one tooling configuration per model run and did not evaluate this resolver.",
+      "evidenceRefs": [
+        "https://arxiv.org/abs/2612.37611"
+      ]
+    },
+    {
+      "id": "SRC-002",
+      "source": "AI Native routing validator tests at 73adf1d",
+      "claim": "The resolver reports every unsupported required control. The existing documentation-profile test checks only an unsupported context-inheritance control.",
+      "limitations": "The proposed assertion documents one existing combination on a synthetic adapter.",
+      "evidenceRefs": [
+        "assets/agent-orchestration/resolve.js",
+        "assets/agent-orchestration/profiles/documentation.json",
+        "tests/agent-routing.test.js",
+        "tests/run.js"
+      ]
+    },
+    {
+      "id": "SRC-003",
+      "source": "December 28 dependency audit and package advisories",
+      "claim": "The pinned lockfile resolves mysql2 3.24.6 and Vite 8.3.5. The full audit found both packages, and the production audit found mysql2.",
+      "limitations": "Advisory results reflect the pinned lockfile and current registry data. Application exposure was not assessed.",
+      "evidenceRefs": [
+        "package-lock.json",
+        "https://github.com/advisories/GHSA-f763-mv98-7rv9",
+        "https://github.com/advisories/GHSA-p4f5-76q4-ffq7"
+      ]
+    }
+  ],
+  "risks": [
+    {
+      "id": "RISK-001",
+      "statement": "One fixture verifies blocker completeness for one profile and adapter combination."
+    },
+    {
+      "id": "RISK-002",
+      "statement": "PR #8 covers dependency auditing and can advance main. Recheck the base and both expected paths before editing."
+    },
+    {
+      "id": "RISK-003",
+      "statement": "The library updates affect the database client and build tooling. The repository suite and current audits cover the delivery gate. Live database compatibility remains outside this change."
+    }
+  ],
+  "verificationCommands": [
+    "npm ci --ignore-scripts",
+    "npm ls mysql2 vite --depth=0",
+    "node tests/agent-routing.test.js",
+    "npm run validate:task-contract -- experiments/weekly-brief-delivery/2026-12-25/ain-2026-12-25-01.rev1.task-contract.json",
+    "npm run validate:task-contract -- experiments/weekly-brief-delivery/2026-12-25/ain-2026-12-25-01.rev2.task-contract.json",
+    "npm run verify",
+    "npm run audit:dependencies",
+    "npm audit --omit=dev --audit-level=high",
+    "git diff --check 73adf1d80d95ffb487119401fe2612d6b34e75ef...HEAD",
+    "git diff --no-renames --name-only 73adf1d80d95ffb487119401fe2612d6b34e75ef...HEAD"
+  ],
+  "constraints": [
+    {
+      "id": "CON-001",
+      "statement": "Use Node 22.23.4 and lockfile-resolved dependencies. Confine synthetic adapter changes to the existing temporary fixture."
+    },
+    {
+      "id": "CON-002",
+      "statement": "Call the existing resolver and compare the complete blocker control list. Restore fixture state before the existing delivery-profile case."
+    },
+    {
+      "id": "CON-003",
+      "statement": "Store the immutable contract at the approved path and the final commit-bound evidence in the draft pull request body under Task evidence bundle. Validate it from a temporary local file."
+    },
+    {
+      "id": "CON-004",
+      "statement": "Preserve the committed revision 1 contract byte for byte. Store revision 2 separately. Limit the lockfile diff to the two named versions and required dependency edges."
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "ASM-001",
+      "statement": "At the pinned base, the generic documentation route is ready by default, reports contextInheritance alone when only that control is unsupported, and reports both controls when both are unsupported. These outcomes were confirmed in memory using the base resolver.",
+      "status": "validated",
+      "evidenceRefs": [
+        "assets/agent-orchestration/resolve.js",
+        "assets/agent-orchestration/adapters/generic.json",
+        "assets/agent-orchestration/profiles/documentation.json"
+      ]
+    },
+    {
+      "id": "ASM-002",
+      "statement": "The focused test runs within the existing full suite. The pinned baseline provides the contract and evidence validators, Node runtime version, and Verify CI job.",
+      "status": "validated",
+      "evidenceRefs": [
+        "tests/run.js",
+        "package.json",
+        "scripts/validate-task-contract.js",
+        "scripts/validate-task-evidence.js",
+        ".nvmrc",
+        ".github/workflows/ci.yml"
+      ]
+    },
+    {
+      "id": "ASM-003",
+      "statement": "The test and new contract paths are clear of uncommitted work and open PR #8. The proposed branch and contract path are absent.",
+      "status": "validated",
+      "evidenceRefs": [
+        "https://github.com/bstees/ai-native/tree/73adf1d80d95ffb487119401fe2612d6b34e75ef",
+        "https://github.com/bstees/ai-native/pull/8"
+      ]
+    },
+    {
+      "id": "ASM-004",
+      "statement": "The npm registry publishes mysql2 3.25.0 and Vite 8.3.7 within the current manifest ranges. These versions are listed as patched in the respective advisories.",
+      "status": "validated",
+      "evidenceRefs": [
+        "package.json",
+        "https://registry.npmjs.org/mysql2/3.25.0",
+        "https://registry.npmjs.org/vite/8.3.7",
+        "https://github.com/advisories/GHSA-f763-mv98-7rv9",
+        "https://github.com/advisories/GHSA-p4f5-76q4-ffq7"
+      ]
+    }
+  ],
+  "acceptanceCriteria": [
+    {
+      "id": "AC-001",
+      "statement": "For the temporary generic adapter, mark contextInheritance and readOnly unsupported at the same time and resolve the documentation profile. Assert status is blocked and the complete blocker control list equals contextInheritance and readOnly, with no duplicates or extra controls. Retain every existing assertion and restore the temporary adapter for later cases.",
+      "evidenceRequired": [
+        "Passing focused test and a read-only review of the added fixture and exact blocker assertions."
+      ],
+      "owner": "agent",
+      "frozen": true
+    },
+    {
+      "id": "AC-002",
+      "statement": "Record the existing single-control outcome and the new combined-control outcome with their complete blocker lists. Explain in the evidence bundle why fail-before/pass-after differential testing is inapplicable to the routing test portion.",
+      "evidenceRequired": [
+        "Side-by-side routing outcomes and the routing differential applicability rationale in the pull request evidence."
+      ],
+      "owner": "agent",
+      "frozen": true
+    },
+    {
+      "id": "AC-003",
+      "statement": "The approved contract validates, all frozen commands pass, and the final base-to-commit path set equals the four expected paths. Run npm run validate:task-evidence -- \"$AIN_EVIDENCE_PATH\" on the completed bundle and record its result in the draft pull request. Fresh independent read-only review verifies the final diff and evidence. Verify CI and every required GitHub check on the exact final commit before marking the pull request ready.",
+      "evidenceRequired": [
+        "Verification receipts, exact diff paths, validated final evidence, independent disposition, and required check results for the final commit."
+      ],
+      "owner": "shared",
+      "frozen": true
+    },
+    {
+      "id": "AC-004",
+      "statement": "The lockfile resolves mysql2 to 3.25.0 and Vite to 8.3.7. Only those resolutions and their required transitive entries change. Both frozen audits fail on the pinned base and pass on the final patch.",
+      "evidenceRequired": [
+        "Installed version receipt, independent lockfile diff review, and base-fail/patch-pass receipts for both audit commands."
+      ],
+      "owner": "shared",
+      "frozen": true
+    }
+  ],
+  "authority": {
+    "level": "consequential_changes",
+    "allowedActions": [
+      "After approval, continue in the isolated worktree at the approved base. Preserve revision 1 and edit only the expected paths, including the bounded lockfile update.",
+      "Run verification, commit, push the named branch, and create or update one draft pull request.",
+      "Repair in-scope failures and mark the pull request ready after all criteria, required checks, and independent review pass on the final commit."
+    ],
+    "prohibitedActions": [
+      "Merge, auto-merge, release, deploy, destructive migration, shared-asset publication, and consumer rollout.",
+      "Scope expansion, requirement weakening, edits outside the expected paths, and repository protection changes."
+    ]
+  },
+  "humanGates": [
+    {
+      "id": "GATE-001",
+      "decision": "Approve the exact issue date, ID, revision, and fingerprint.",
+      "when": "Before materializing revision 2 or making further implementation edits.",
+      "status": "approved"
+    },
+    {
+      "id": "GATE-002",
+      "decision": "Approve a superseding revision or stop delivery.",
+      "when": "If the pinned base changes, a path collision appears, or the approved scope or gates cannot be met.",
+      "status": "pending"
+    }
+  ]
+}
