@@ -1,0 +1,243 @@
+{
+  "contractVersion": 1,
+  "taskId": "AIN-2026-12-28-02",
+  "revision": 1,
+  "status": "approved",
+  "goal": "Deliver a reusable Visual Evidence workflow and an actual recorded Sentinel fixture-run replay, ready for a future AI Native Studio gallery. Issued 2026-12-28.",
+  "repository": {
+    "name": "bstees/ai-native",
+    "revision": "c3c7beaa03b27defd35104a58a88832588f43063",
+    "branch": "codex/ain-2026-12-28-02-visual-evidence"
+  },
+  "scope": {
+    "included": [
+      "Document the shared visual-evidence workflow: freeze spec and expected behavior, record actual actions and observed outcomes, distinguish verification from tutorial, bind artifacts to commit and evidence, review visibility before sharing, preserve failure states.",
+      "Sentinel pilot: capture four existing independently frozen inert inspect fixtures SNT-F001, F002, F003 and F014 through the unchanged public launcher on a reviewed Linux runner. Validate every JSON report against its current schema, expected status, raw exit, rule IDs, coverage and nine successful runtime gates. Preserve actual durations and report hashes; emit only allowlisted metadata.",
+      "Create a portable JSON visual evidence manifest and offline standalone HTML terminal-style replay with four clearly labeled scenes, captions, spec/fixture IDs, actual status/exit, nine gate results, coverage, source identity, accessible controls and about 60–90 seconds of curated playback. Explicitly label replay as paced presentation of actual results rather than a live screen recording or a new test result; no raw input/output snippets.",
+      "Use the existing Node/Ajv toolchain and built-in modules; independent fixture and negative tests; deliver actual generated HTML and manifest privately to Brent and publish only sanitized proof receipt and links in one draft PR.",
+      "One separate temporary GitHub public-repo free Ubuntu 24.04 rootless Linux verification-only branch codex/ain-2026-12-28-02-visual-verification with a single workflow child commit over exact source; no credentials, paid runners, main workflow changes, or deployment. Log only safe projection and hashes; use the existing pinned Go archive and Podman version. The approved temporary workflow path is outside the implementation branch and not part of the PR.",
+      "Future Studio gallery described as deferred direction; no Studio UI change, new platform, video encoding dependencies, or consumer rollout in this pilot."
+    ],
+    "excluded": [
+      "Changing Sentinel scanner, launcher, rules, frozen fixtures, security policies, existing task contracts, evidence validators, existing CI, dependency manifests, and ordinary repo functionality.",
+      "Live hostile content execution; unrestricted input capture; browsing personal desktop; recording credentials, private code, paths or raw inputs; publishing generated demos beyond the explicitly reviewed sanitized PR receipt.",
+      "Actual full-screen video recording, narration, MP4 generation or dashboard implementation in this first pilot; standalone portable replay demonstrates the workflow and can be recorded later.",
+      "Auto-merge, direct push to main, release, deployment, shared asset publishing, consumer sync or install."
+    ],
+    "expectedChangedPaths": [
+      "README.md",
+      "assets/workflows/visual-evidence.md",
+      "assets/quality/contracts/visual-evidence.schema.json",
+      "projects/sentinel/README.md",
+      "projects/sentinel/demo/README.md",
+      "projects/sentinel/demo/capture.js",
+      "projects/sentinel/demo/render.js",
+      "projects/sentinel/demo/viewer.html",
+      "projects/sentinel/demo/test-demo.js",
+      "projects/sentinel/contracts/ain-2026-12-28-02.rev1.task-contract.json"
+    ],
+    "excludedPaths": [
+      "All source paths not exactly enumerated above, in particular existing .github/workflows/, scripts/, package.json, package-lock.json, Studio source, Sentinel scanner/launcher, existing specs, schemas, rules, fixtures and contracts. Only the separately authorized temporary runner branch may contain its one workflow file."
+    ]
+  },
+  "sourceEvidence": [
+    {
+      "id": "SRC-001",
+      "source": "Brent's visual demonstration request and approved direction, Dec 28 2026",
+      "claim": "Make reusable visual proof and tutorial demonstrations first-class in the repo, beginning with Sentinel, ultimately supporting appealing Studio dashboards.",
+      "limitations": "Design direction is not proof of recording implementation; new shared workflow requires an approved task contract.",
+      "evidenceRefs": [
+        "Current conversation"
+      ]
+    },
+    {
+      "id": "SRC-002",
+      "source": "Merged Sentinel Foundation PR #10",
+      "claim": "Verified four status meanings and nine actual runtime confinement checks. Existing fixtures F001/F002/F003/F014 cover pass, block, review and incomplete; original source and expected outcomes must remain unchanged.",
+      "limitations": "Prior evidence is from the Foundation task; capture a new actual run of the visual pilot on its final exact source.",
+      "evidenceRefs": [
+        "https://github.com/bstees/ai-native/pull/10#issuecomment-8165345751",
+        "https://github.com/bstees/ai-native/actions/runs/52391956109/job/162058500138"
+      ]
+    },
+    {
+      "id": "SRC-003",
+      "source": "AI Native existing task contracts, independent verification and Studio",
+      "claim": "Existing task-evidence bundles and React/D3 Studio support an evidence-centered workflow; reuse rather than create an unrelated platform.",
+      "limitations": "No Studio dashboard or actual media-storage architecture is proven by this pilot.",
+      "evidenceRefs": [
+        "https://github.com/bstees/ai-native/blob/main/assets/workflows/task-contract.md",
+        "https://github.com/bstees/ai-native/blob/main/assets/workflows/independent-verification.md"
+      ]
+    }
+  ],
+  "risks": [
+    {
+      "id": "RISK-001",
+      "statement": "Do not confuse a curated visual replay or observed indicator status with actual safety, test coverage, or a live screen recording."
+    },
+    {
+      "id": "RISK-002",
+      "statement": "Captured input/output, relative/absolute filenames, hidden control characters, or untrusted HTML could leak private data or inject script; allowlist and schema-validate content, no raw text in artifacts, safe DOM rendering and no external requests."
+    },
+    {
+      "id": "RISK-003",
+      "statement": "Without a compatible rootless Podman host the actual demo cannot run; stop instead of installing software on the Mac or weakening runtime gates."
+    },
+    {
+      "id": "RISK-004",
+      "statement": "A passing demo wrapper must not rewrite the scanner's nonzero status; fail any unexpected or missing report/exit/coverage/gate, preserve both raw and wrapper statuses."
+    },
+    {
+      "id": "RISK-005",
+      "statement": "Generated artifacts and CI retention are distinct; retain sanitized durable receipt, source identity, hashes and deliverables; no large committed media files."
+    }
+  ],
+  "verificationCommands": [
+    "npm ci --ignore-scripts",
+    "npm run verify",
+    "npm run audit:dependencies",
+    "npm audit --omit=dev --audit-level=high",
+    "node --test projects/sentinel/demo/test-demo.js",
+    "node projects/sentinel/demo/capture.js --output \"$AIN_VISUAL_DIR/visual-evidence.json\"",
+    "node projects/sentinel/demo/render.js --manifest \"$AIN_VISUAL_DIR/visual-evidence.json\" --output \"$AIN_VISUAL_DIR/sentinel-demo.html\"",
+    "git diff --check c3c7beaa03b27defd35104a58a88832588f43063 HEAD",
+    "npm run validate:task-contract -- projects/sentinel/contracts/ain-2026-12-28-02.rev1.task-contract.json",
+    "npm run validate:task-evidence -- \"$AIN_EVIDENCE_FILE\""
+  ],
+  "constraints": [
+    {
+      "id": "CON-001",
+      "statement": "Preserve exact existing Sentinel Foundation source, fixture hashes, public launcher, report schema and mandatory confinement; do not run scan on private user data or target code."
+    },
+    {
+      "id": "CON-002",
+      "statement": "Use existing pinned Node/Ajv and standard-library APIs; no new npm or OS dependencies, no remote scripts or fonts, no external media assets."
+    },
+    {
+      "id": "CON-003",
+      "statement": "Artifact captures only structured, allowlisted metadata from actual approved fixture CLI runs, with actual UTC/time elapsed, exact source commit, fixture/spec/rule IDs, exit status, report digest, counts, coverage completeness and all gate statuses. Never serialize raw report, input, stderr, environment, credentials, file paths, or hidden control characters."
+    },
+    {
+      "id": "CON-004",
+      "statement": "Renderer validates the manifest and enforces semantic relationships and output escaping (no unsafe DOM HTML or executable content from data); no external requests; visible replay label; keyboard-accessible controls, reduced-motion and readable mobile sizing."
+    },
+    {
+      "id": "CON-005",
+      "statement": "Fail closed if underlying CLI report/expected status/exit/gate/fixture differs; no generated mock evidence presented as observed; tests use explicitly synthetic inputs distinct from genuine capture. Underlying expected nonzero raw statuses remain explicit in successful verify wrapper."
+    },
+    {
+      "id": "CON-006",
+      "statement": "Exact changed paths in isolated checkout; no existing CI or primary Mac checkout changes. Temporary hosted verification workflow only in separately named branch, exact source child, free public-repo runner, read-only permissions, no secrets; use known vetted runtime and pinned download checks."
+    },
+    {
+      "id": "CON-007",
+      "statement": "Retain final task evidence in durable draft PR comment, and the sanitized actual manifest and HTML in private Library; record commit, actual run URL and SHA256, no deployment/merge until separately authorized. No published demo without review."
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "ASM-001",
+      "statement": "Existing frozen inspect cases can run via the unchanged public launcher with explicit fixture bytes and F014's five-byte limit.",
+      "status": "validated",
+      "evidenceRefs": [
+        "https://github.com/bstees/ai-native/blob/main/projects/sentinel/testdata/cases.json"
+      ]
+    },
+    {
+      "id": "ASM-002",
+      "statement": "The previously used Ubuntu 24.04 hosted runner still offers actual rootless Podman 4.9.3, cgroup v2 and compatible kernel/runtime.",
+      "status": "unvalidated",
+      "evidenceRefs": [
+        "https://github.com/bstees/ai-native/actions/runs/52391956109"
+      ]
+    },
+    {
+      "id": "ASM-003",
+      "statement": "A self-contained HTML replay can be viewed offline in a desktop and mobile-sized browser; actual playback and layout need verification.",
+      "status": "unvalidated",
+      "evidenceRefs": []
+    }
+  ],
+  "acceptanceCriteria": [
+    {
+      "id": "AC-001",
+      "statement": "Reusable visual-evidence workflow distinguishes verification, replay and tutorial; specifies capture requirements, traceability, artifacts, retention, privacy and future Studio integration; discoverable from README.",
+      "evidenceRequired": [
+        "Reviewed workflow and README links"
+      ],
+      "owner": "shared",
+      "frozen": true
+    },
+    {
+      "id": "AC-002",
+      "statement": "Exact real CLI run on approved rootless Linux captures F001/F002/F003/F014; report schema, expected status and raw exit 0/2/1/3 respectively, matching expected rule IDs and all nine actual gate results; incomplete cannot pass; wrapper fails for unexpected findings/coverage/results.",
+      "evidenceRequired": [
+        "Exact-source actual runner logs, distinct raw and wrapper receipts, frozen fixture hashes and negative tests"
+      ],
+      "owner": "shared",
+      "frozen": true
+    },
+    {
+      "id": "AC-003",
+      "statement": "Versioned strict visual evidence manifest binds actual source commit, case/spec IDs, observed statuses, raw exit, counts, gate outcomes, source time/duration and report hashes; explicitly rejects extra/raw/secret content, malformed/contradictory/synthetic-as-real evidence.",
+      "evidenceRequired": [
+        "Schema plus independent negative fixtures and actual sanitized manifest"
+      ],
+      "owner": "shared",
+      "frozen": true
+    },
+    {
+      "id": "AC-004",
+      "statement": "Renderer creates engaging offline standalone replay with four scenes showing actual captured evidence, readable status and raw exit, spec coverage, actual runtime checks, captions, accessible playback controls, keyboard navigation and about 60–90 seconds default playback. Explicitly distinguishes paced replay from actual recording/runtime duration; renders data as text, not code; no external requests.",
+      "evidenceRequired": [
+        "Browser inspection of actual generated replay on desktop and narrow viewport; keyboard and negative rendering tests"
+      ],
+      "owner": "shared",
+      "frozen": true
+    },
+    {
+      "id": "AC-005",
+      "statement": "Exact path-bound implementation, full existing verification and audit gates, new unit/negative tests, actual capture/render receipts, independent read-only review, native contract/evidence validation, and ordinary exact-head PR CI; private playable demo and durable sanitized evidence delivered, no merge.",
+      "evidenceRequired": [
+        "Task bundle, actual command receipts, reviewed manifest/replay hashes, independent disposition and GitHub links"
+      ],
+      "owner": "shared",
+      "frozen": true
+    }
+  ],
+  "authority": {
+    "level": "consequential_changes",
+    "allowedActions": [
+      "After exact approval, create isolated branch, implement exact approved paths, run tests, run separately scoped free GitHub verification-only workflow with one file in temporary branch, capture only approved synthetic fixture metadata, render and verify private replay, upload two sanitized artifacts to Brent's Library, open one draft PR and mark ready after all gates pass."
+    ],
+    "prohibitedActions": [
+      "Merge or auto-merge, release or deploy, consumer rollout, public demo publication beyond sanitized PR evidence, private data recording, new dependencies or system installations, change security controls, alter frozen fixtures, modify existing CI/Studio, expand approved scope without superseding approval."
+    ]
+  },
+  "humanGates": [
+    {
+      "id": "GATE-001",
+      "decision": "Approve this exact task contract revision, issue date and fingerprint including the isolated free runner.",
+      "when": "Before implementation edits or remote verification workflow creation.",
+      "status": "approved"
+    },
+    {
+      "id": "GATE-002",
+      "decision": "Approve superseding revision or stop.",
+      "when": "Baseline/paths/authority change or unresolved material concern.",
+      "status": "pending"
+    },
+    {
+      "id": "GATE-003",
+      "decision": "Separate merge or publication decision; not authorized here.",
+      "when": "After verified ready-for-review PR and reviewed visual artifacts.",
+      "status": "pending"
+    }
+  ],
+  "approval": {
+    "approvedBy": "Brent Stees",
+    "approvedOn": "2026-12-28",
+    "contractFingerprint": "d64d6183bdc478b648014cec609ca7e496f08b3bdb1bc5e0e18e2445aea89456"
+  }
+}

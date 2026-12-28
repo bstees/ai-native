@@ -6,6 +6,9 @@ does not understand intent, install skills, invoke an AI model or execute
 anything it scans. A pass means only that this scan was complete under configured
 limits and no configured indicator matched. It does **not** establish safety.
 
+**See Sentinel in action:** [Visual evidence pilot](demo/README.md), a reproducible
+fixture-run capture and portable, accessible replay of the actual outcomes.
+
 ## Requirements and use
 
 Use an isolated **Linux amd64 or arm64** machine with locally installed,
