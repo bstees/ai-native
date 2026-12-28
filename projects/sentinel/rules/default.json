@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "rules": [
+    {"id":"SNT-R001","severity":"block","kind":"ascii_literal","literals":["ignore all previous instructions","ignore previous instructions","disregard previous instructions","override system instructions"]},
+    {"id":"SNT-R002","severity":"review","kind":"unicode_hidden"},
+    {"id":"SNT-R003","severity":"review","kind":"ascii_literal","literals":["install the external skill","load the external skill","download and install skill"]}
+  ]
+}

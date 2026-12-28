@@ -1,0 +1,216 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://brentstees.com/sentinel/v1/fixture.schema.json",
+  "title": "Sentinel inert fixture suite v1",
+  "description": "Independent, deterministic detection and fail-closed coverage expectations. All inputs are inert data. No fixture executes code or instructions. Expected rule IDs are distinct and sorted lexically; result statuses are exact.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "cases"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/case"
+      }
+    }
+  },
+  "$defs": {
+    "relativePath": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))[^\\\\]+$"
+    },
+    "file": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/relativePath"
+        },
+        "content": {
+          "type": "string"
+        },
+        "symlinkTarget": {
+          "$ref": "#/$defs/relativePath"
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "content"
+          ],
+          "properties": {
+            "content": true,
+            "symlinkTarget": false
+          }
+        },
+        {
+          "required": [
+            "symlinkTarget"
+          ],
+          "properties": {
+            "symlinkTarget": true,
+            "content": false
+          }
+        }
+      ]
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "maxFileBytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "maxFiles": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "expected": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "ruleIds"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "pass",
+            "review",
+            "block",
+            "incomplete"
+          ]
+        },
+        "ruleIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "pattern": "^SNT-R[0-9]{3}$",
+            "type": "string"
+          }
+        }
+      }
+    },
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "description",
+        "operation",
+        "expected"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^SNT-F[0-9]{3}$"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "operation": {
+          "enum": [
+            "inspect",
+            "scan",
+            "validateRules"
+          ]
+        },
+        "input": {
+          "type": "string"
+        },
+        "files": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/file"
+          }
+        },
+        "rulesJson": {
+          "type": "string"
+        },
+        "limits": {
+          "$ref": "#/$defs/limits"
+        },
+        "expected": {
+          "$ref": "#/$defs/expected"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "inspect"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "input"
+            ],
+            "properties": {
+              "input": true,
+              "files": false,
+              "rulesJson": false
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "scan"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "files"
+            ],
+            "properties": {
+              "files": true,
+              "input": false,
+              "rulesJson": false
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "validateRules"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "rulesJson"
+            ],
+            "properties": {
+              "rulesJson": true,
+              "input": false,
+              "files": false,
+              "limits": false
+            }
+          }
+        }
+      ]
+    }
+  }
+}
