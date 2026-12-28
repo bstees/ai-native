@@ -38,7 +38,11 @@ The only content mount is the explicitly chosen directory, read-only,
 non-executable, nodev and nosuid. For stdin, an empty disposable target is mounted.
 The launcher rejects broad host directories and obvious ambiguous/symlink roots.
 Choose a deliberately scoped project; do not scan a home directory or a
-checkout that could change while the scan is running. The container runs with
+checkout that could change while the scan is running. Rootless Podman uses
+`--userns=nomap`, excluding the caller's host identity from the container
+namespace; the fixed non-root UID/GID 65532 must map to subordinate IDs.
+Private files the scanner cannot read are reported as incomplete. Sentinel
+never changes permissions on a user-selected target. The container runs with
 no network, capabilities, writable root/temp mounts, or arbitrary host environment.
 Actual runtime state must pass the mandatory preflight before rules or input
 are read. The build/host runner is itself a trust boundary.

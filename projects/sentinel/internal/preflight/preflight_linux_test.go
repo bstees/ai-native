@@ -156,7 +156,20 @@ func TestActualConfinement(t *testing.T) {
 		}
 		t.Fatalf("container preflight rejected")
 	}
-	for _, p := range []string{"/sentinel-write-canary", "/target/sentinel-write-canary", "/tmp/sentinel-write-canary", "/run/sentinel-write-canary", "/dev/shm/sentinel-write-canary"} {
+	// This dedicated synthetic target is mode 0777, so the mount must deny
+	// actual creation with EROFS rather than merely relying on Unix DAC.
+	info, e := os.Stat("/target")
+	if e != nil || !info.IsDir() || info.Mode().Perm() != 0777 {
+		t.Fatalf("synthetic target not deliberately mode-writable")
+	}
+	f, e := os.OpenFile("/target/sentinel-write-canary", os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
+	if e == nil {
+		f.Close()
+	}
+	if !errors.Is(e, syscall.EROFS) {
+		t.Errorf("expected EROFS on writable-by-mode target, got %v", e)
+	}
+	for _, p := range []string{"/sentinel-write-canary", "/tmp/sentinel-write-canary", "/run/sentinel-write-canary", "/dev/shm/sentinel-write-canary"} {
 		f, e := os.OpenFile(p, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
 		if e == nil {
 			f.Close()

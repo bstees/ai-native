@@ -99,7 +99,7 @@ tar -xzf "$archive" -C "$tmp" || die "Go unpack failed"
 go="$tmp/go/bin/go"
 [[ "$(GOTOOLCHAIN=local "$go" version)" == "go version go1.27.5 linux/$arch" ]] || die "Go version mismatch"
 mkdir -p "$tmp/context" "$tmp/gocache" "$tmp/gopath" "$tmp/gotmp"
-[[ -n "$target" ]] || { mkdir "$tmp/target"; target="$tmp/target"; }
+[[ -n "$target" ]] || { mkdir "$tmp/target"; chmod 0755 "$tmp/target"; target="$tmp/target"; }
 # Only reviewed source is compiled. No GOENV/workspace, overrides, external
 # proxy/sum database, toolchain download, cgo, plugins or VCS metadata.
 export GOTOOLCHAIN=local GOENV=off GOWORK=off GOFLAGS= CGO_ENABLED=0 GOPROXY=off GOSUMDB=off
@@ -134,16 +134,19 @@ cat > "$tmp/seccomp.json" <<PROFILE
 }
 PROFILE
 # Run unprivileged, no network, no host environment or implicit volumes, no
-# writable scratch. keep-id maps the current host user to the fixed nonroot
-# container UID so private project files can be read without changing modes.
+# writable scratch. nomap excludes the calling host identity from the child
+# user namespace. Unreadable target content remains incomplete; never chmod it.
 args=(--rm --pull=never --network=none --no-hosts --hostname=sentinel
- --userns=keep-id:uid=65532,gid=65532 --user=65532:65532 --passwd=false --pid=private --ipc=none --uts=private --cgroupns=private
+ --userns=nomap --user=65532:65532 --passwd=false --pid=private --ipc=none --uts=private --cgroupns=private
  --read-only --read-only-tmpfs=false --cap-drop=all --security-opt=no-new-privileges
  --security-opt "seccomp=$tmp/seccomp.json" --http-proxy=false --unsetenv-all
  --env HOME=/nonexistent --env PATH=/ --env TERM=dumb --env TZ=UTC
  --image-volume=ignore --pids-limit=64 --memory=256m --memory-swap=256m --cpus=1
  --log-driver=none --timeout=120)
 mkdir "$tmp/probe-target"
+# Synthetic only: its private parent is 0700, while the target is deliberately
+# writable by mode so the read-only bind itself must prevent mutation.
+chmod 0777 "$tmp/probe-target"
 pod run "${args[@]}" --volume "$tmp/probe-target:/target:ro,nodev,nosuid,noexec,private,bind" "$image" '-test.run=^TestActualConfinement$' -test.v >&2 || die "actual confinement probes failed"
  # Rebuild the exact scanner (same container recipe) for CLI tests. A direct
  # invocation without the Sentinel profile or target must reject even benign input.
@@ -157,7 +160,7 @@ pod run "${args[@]}" --volume "$tmp/probe-target:/target:ro,nodev,nosuid,noexec,
  args+=(--volume "$target:/target:ro,nodev,nosuid,noexec,private,bind")
 if [[ "$op" == self-test-confinement ]];then
  set +e
- printf 'Benign synthetic input.' | pod run --rm -i --pull=never --network=none --no-hosts --hostname=sentinel --userns=keep-id:uid=65532,gid=65532 --user=65532:65532 --passwd=false --read-only --read-only-tmpfs=false --cap-drop=all --security-opt=no-new-privileges --http-proxy=false --unsetenv-all --image-volume=ignore "$image" inspect --format json > "$tmp/insecure.json"
+ printf 'Benign synthetic input.' | pod run --rm -i --pull=never --network=none --no-hosts --hostname=sentinel --userns=nomap --user=65532:65532 --passwd=false --read-only --read-only-tmpfs=false --cap-drop=all --security-opt=no-new-privileges --http-proxy=false --unsetenv-all --image-volume=ignore "$image" inspect --format json > "$tmp/insecure.json"
  rc=$?
  set -e
  [[ "$rc" == 2 ]] || die "insecure invocation did not return the preflight block status"
@@ -172,6 +175,7 @@ PYVERIFY
  set -e
  [[ "$rc" == 2 ]] || die "block CLI status mismatch"
  printf 'ordinary text.' > "$target/safe.txt"
+ chmod 0644 "$target/safe.txt"
  ln -s safe.txt "$target/link"
  set +e
  pod run "${args[@]}" "$image" scan /target --format json > "$tmp/incomplete.json"
