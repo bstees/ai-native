@@ -20,7 +20,7 @@ for p in /usr /usr/bin "$PODMAN";do trusted_mode "$p";done
 unset CONTAINER_HOST CONTAINER_CONNECTION DOCKER_HOST PODMAN_USERNS
 [[ "$("$PODMAN" --remote=false --version)" == "podman version 4.9.3" ]] || die "Podman version does not match reviewed runner (4.9.3)"
 [[ "$("$PODMAN" --remote=false info --format '{{.Host.Security.Rootless}}')" == true ]] || die "Podman is not rootless"
-[[ "$("$PODMAN" --remote=false info --format '{{.Host.CgroupVersion}}')" == v2 ]] || die "delegated cgroup v2 required"
+[[ "$("$PODMAN" --remote=false info --format '{{.Host.CgroupsVersion}}')" == v2 ]] || die "delegated cgroup v2 required"
 # A pinned-version Podman testing flag overrides all system/user subscription
 # mounts, preventing implicit secrets from mounts.conf. The empty hooks directory
 # excludes configured external OCI hooks. Missing/unsupported flags fail closed.
