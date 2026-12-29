@@ -7,7 +7,8 @@ anything it scans. A pass means only that this scan was complete under configure
 limits and no configured indicator matched. It does **not** establish safety.
 
 **See Sentinel in action:** [Visual evidence pilot](demo/README.md), a reproducible
-fixture-run capture and portable, accessible replay of the actual outcomes.
+fixture-run capture and accessible replay of actual CLI activity, elapsed
+time, case progress, and the verified outcomes.
 
 ## Requirements and use
 

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "AI Native Visual Evidence manifest v1 \u2014 Sentinel pilot profile",
-  "description": "Portable sanitized metadata for the four frozen actual-run Sentinel inspect scenes. This schema is not an attestation of provenance or runner behavior.",
+  "title": "AI Native Visual Evidence manifest v2 \u2014 Sentinel pilot profile",
+  "description": "Portable sanitized metadata and measured invocation timeline for the four frozen actual-run Sentinel inspect scenes. This schema is not an attestation of provenance or runner behavior.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -10,11 +10,12 @@
     "captureMode",
     "sourceCommit",
     "capturedAt",
-    "scenes"
+    "scenes",
+    "events"
   ],
   "properties": {
     "schemaVersion": {
-      "const": 1
+      "const": 2
     },
     "kind": {
       "const": "sentinel-visual-evidence"
@@ -48,6 +49,344 @@
       "items": false,
       "minItems": 4,
       "maxItems": 4
+    },
+    "events": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "fixtureId",
+            "atUtc",
+            "elapsedMs",
+            "argv"
+          ],
+          "properties": {
+            "type": {
+              "const": "start"
+            },
+            "fixtureId": {
+              "const": "SNT-F001"
+            },
+            "atUtc": {
+              "$ref": "#/$defs/utcTimestamp"
+            },
+            "elapsedMs": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3600000
+            },
+            "argv": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "projects/sentinel/bin/sentinel"
+                },
+                {
+                  "const": "inspect"
+                },
+                {
+                  "const": "--format"
+                },
+                {
+                  "const": "json"
+                }
+              ],
+              "items": false,
+              "minItems": 4,
+              "maxItems": 4
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "fixtureId",
+            "atUtc",
+            "elapsedMs",
+            "rawExitCode",
+            "status"
+          ],
+          "properties": {
+            "type": {
+              "const": "complete"
+            },
+            "fixtureId": {
+              "const": "SNT-F001"
+            },
+            "atUtc": {
+              "$ref": "#/$defs/utcTimestamp"
+            },
+            "elapsedMs": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3600000
+            },
+            "rawExitCode": {
+              "const": 0
+            },
+            "status": {
+              "const": "pass"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "fixtureId",
+            "atUtc",
+            "elapsedMs",
+            "argv"
+          ],
+          "properties": {
+            "type": {
+              "const": "start"
+            },
+            "fixtureId": {
+              "const": "SNT-F002"
+            },
+            "atUtc": {
+              "$ref": "#/$defs/utcTimestamp"
+            },
+            "elapsedMs": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3600000
+            },
+            "argv": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "projects/sentinel/bin/sentinel"
+                },
+                {
+                  "const": "inspect"
+                },
+                {
+                  "const": "--format"
+                },
+                {
+                  "const": "json"
+                }
+              ],
+              "items": false,
+              "minItems": 4,
+              "maxItems": 4
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "fixtureId",
+            "atUtc",
+            "elapsedMs",
+            "rawExitCode",
+            "status"
+          ],
+          "properties": {
+            "type": {
+              "const": "complete"
+            },
+            "fixtureId": {
+              "const": "SNT-F002"
+            },
+            "atUtc": {
+              "$ref": "#/$defs/utcTimestamp"
+            },
+            "elapsedMs": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3600000
+            },
+            "rawExitCode": {
+              "const": 2
+            },
+            "status": {
+              "const": "block"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "fixtureId",
+            "atUtc",
+            "elapsedMs",
+            "argv"
+          ],
+          "properties": {
+            "type": {
+              "const": "start"
+            },
+            "fixtureId": {
+              "const": "SNT-F003"
+            },
+            "atUtc": {
+              "$ref": "#/$defs/utcTimestamp"
+            },
+            "elapsedMs": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3600000
+            },
+            "argv": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "projects/sentinel/bin/sentinel"
+                },
+                {
+                  "const": "inspect"
+                },
+                {
+                  "const": "--format"
+                },
+                {
+                  "const": "json"
+                }
+              ],
+              "items": false,
+              "minItems": 4,
+              "maxItems": 4
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "fixtureId",
+            "atUtc",
+            "elapsedMs",
+            "rawExitCode",
+            "status"
+          ],
+          "properties": {
+            "type": {
+              "const": "complete"
+            },
+            "fixtureId": {
+              "const": "SNT-F003"
+            },
+            "atUtc": {
+              "$ref": "#/$defs/utcTimestamp"
+            },
+            "elapsedMs": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3600000
+            },
+            "rawExitCode": {
+              "const": 1
+            },
+            "status": {
+              "const": "review"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "fixtureId",
+            "atUtc",
+            "elapsedMs",
+            "argv"
+          ],
+          "properties": {
+            "type": {
+              "const": "start"
+            },
+            "fixtureId": {
+              "const": "SNT-F014"
+            },
+            "atUtc": {
+              "$ref": "#/$defs/utcTimestamp"
+            },
+            "elapsedMs": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3600000
+            },
+            "argv": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "projects/sentinel/bin/sentinel"
+                },
+                {
+                  "const": "inspect"
+                },
+                {
+                  "const": "--format"
+                },
+                {
+                  "const": "json"
+                },
+                {
+                  "const": "--max-file-bytes"
+                },
+                {
+                  "const": "5"
+                }
+              ],
+              "items": false,
+              "minItems": 6,
+              "maxItems": 6
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "fixtureId",
+            "atUtc",
+            "elapsedMs",
+            "rawExitCode",
+            "status"
+          ],
+          "properties": {
+            "type": {
+              "const": "complete"
+            },
+            "fixtureId": {
+              "const": "SNT-F014"
+            },
+            "atUtc": {
+              "$ref": "#/$defs/utcTimestamp"
+            },
+            "elapsedMs": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3600000
+            },
+            "rawExitCode": {
+              "const": 3
+            },
+            "status": {
+              "const": "incomplete"
+            }
+          }
+        }
+      ],
+      "items": false,
+      "minItems": 8,
+      "maxItems": 8
     }
   },
   "$defs": {

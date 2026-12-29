@@ -26,10 +26,11 @@ function contentHash(template, tag, id) {
 // not JavaScript source. All display fields are assigned with textContent.
 function renderManifest(manifest) {
   validateManifest(manifest);
-  const encoded = Buffer.from(JSON.stringify(manifest), 'utf8').toString('base64');
-  if (encoded.length > Math.ceil(MAX_MANIFEST_BYTES / 3) * 4) {
+  const manifestBytes = Buffer.from(JSON.stringify(manifest), 'utf8');
+  if (manifestBytes.length > MAX_MANIFEST_BYTES) {
     throw new Error('Visual evidence manifest exceeds its size limit');
   }
+  const encoded = manifestBytes.toString('base64');
   let template = fs.readFileSync(TEMPLATE_PATH, 'utf8');
   // Hash the exact immutable viewer assets before inserting manifest data.
   // Normalize CRLF because browsers normalize newlines in HTML parsing.
@@ -97,7 +98,7 @@ function main(args) {
   } finally {
     fs.closeSync(fd);
   }
-  process.stdout.write('Sentinel visual replay rendered from validated manifest.\n');
+  process.stdout.write('Sentinel execution-event replay rendered from validated manifest.\n');
 }
 
 if (require.main === module) {

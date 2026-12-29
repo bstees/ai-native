@@ -13,6 +13,18 @@ rather than replace, the [task contract](task-contract.md) and
 | Evidence replay | Present a captured run with captions, pacing, diagrams, or visual summaries. | An immutable receipt and its validated, allowlisted projection. |
 | Tutorial | Explain how to use a feature, including meaningful alternatives and failure cases. | Approved examples; distinguish actual actions from illustrations. |
 
+**Choose the interface that matches the feature.** For a CLI with no
+user-facing GUI, record its actual invocation, allowlisted terminal activity
+or structured events, elapsed time and observed exit. Make progress a
+function of observed events: use an indeterminate running indicator when
+there is no measured intermediate progress, and count completed invocations
+only at actual completion. Do not invent terminal output or reveal buffered
+checks at guessed times. Playback position and execution progress are
+different quantities. For a GUI feature, record the actual user-facing
+interface and interactions in an isolated test session, rather than
+substituting a terminal or simulated screens. Both formats must bind actions,
+expected and observed outcomes, and evidence to the frozen requirements.
+
 A screenshot alone is not proof of behavior. A recording alone does not
 establish test coverage, performance, security, or causality. A replay must
 say that it is paced or edited, and preserve the original observed result.
@@ -62,7 +74,10 @@ after implementation.
 Use the [visual evidence schema](../quality/contracts/visual-evidence.schema.json)
 for the first Sentinel replay. It captures the exact source commit and four
 sanitized, actual fixture-run scenes, their report digests, raw exit statuses,
-spec/fixture IDs and runtime outcomes.
+spec/fixture IDs and runtime outcomes. Version 2 adds the real ordered
+wrapper invocation-start and validated completion events, with relative
+launcher argv, UTC timestamps and measured monotonic time. Results arrive
+together at completion; there are no per-gate timestamps.
 
 A schema validates structure and consistency, not the authenticity of a
 structurally valid fabricated record. Independently attest the manifest hash
@@ -76,7 +91,8 @@ with arbitrary media fields or replace the underlying task-evidence bundle.
 ## Studio direction
 
 The [Sentinel demo](../../projects/sentinel/demo/README.md) is the first
-consumer of a structured manifest and offline visual replay. Once several
+consumer of a structured manifest and offline CLI execution replay. It shows
+observed activity and case-level progress before showing the result appendix. Once several
 real artifacts exist, the existing React/D3 Studio can provide a capability
 gallery and searchable spec-to-evidence view: feature, preview, source
 revision, coverage, outcome, limitations, and independent review. The gallery

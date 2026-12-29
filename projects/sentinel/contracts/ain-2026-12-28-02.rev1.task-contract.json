@@ -2,7 +2,7 @@
   "contractVersion": 1,
   "taskId": "AIN-2026-12-28-02",
   "revision": 1,
-  "status": "approved",
+  "status": "superseded",
   "goal": "Deliver a reusable Visual Evidence workflow and an actual recorded Sentinel fixture-run replay, ready for a future AI Native Studio gallery. Issued 2026-12-28.",
   "repository": {
     "name": "bstees/ai-native",

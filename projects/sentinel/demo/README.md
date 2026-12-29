@@ -1,10 +1,11 @@
 # Sentinel visual evidence pilot
 
-A four-scene visual demonstration derived from actual runs of the existing
+A four-case execution replay derived from actual runs of the existing
 Sentinel CLI. It explains how Sentinel reports a benign fixture, a blocking
 indicator, a review indicator, and an input exceeding the allowed byte count.
-It is an offline, paced replay of the recorded evidence, **not** a live
-screen recording, a safety guarantee, or an additional test.
+It is an offline replay of captured launcher activity and measured execution
+time, with separately labeled result-review holds, **not** a live process,
+a screen recording, a safety guarantee, or an additional test.
 
 The demo uses only the four frozen inert inspect fixtures; it does not read a
 user's checkout or execute any fixture. No raw inputs, matched text, output
@@ -45,16 +46,25 @@ The capture is a bounded run of the four approved fixtures; it fails if a
 report is missing, invalid, contradictory, or differs from the frozen
 expected results. The manifest contains the actual commit, observed statuses,
 raw exit codes, spec/fixture IDs, report SHA256 values, timestamps and measured
-duration, coverage counts, rule identity and all runtime gate outcomes. It is
+duration, coverage counts, rule identity and all runtime gate outcomes.
+Version 2 records the actual relative launcher command and the wrapper
+observations at invocation start and validated completion, with actual UTC
+and monotonic elapsed time. The capture prints the same allowlisted events
+as they happen, prefixed by `SENTINEL_ACTIVITY=`; raw child output is withheld. It is
 a sanitized projection, not a copy of the raw scanner reports. Schema and
 semantic validation do not authenticate a structurally valid fabricated manifest;
 check its actual capture receipt, source commit and SHA256 with independent
 review before treating it as evidence. There is no mock-capture CLI mode.
 
 Render a validated manifest to a new self-contained HTML file and open it
-locally in a browser. Playback is intentionally paced for legibility;
-the measured execution durations remain distinct. Play/pause, scene
-navigation, keyboard operation and a mobile-width layout support human review.
+locally in a browser. The execution portion follows the measured event
+timeline. An in-flight indicator remains indeterminate while the launcher
+is running; completed-case progress advances only upon verified exit. The
+report and all nine gates appear together at completion, not as invented
+intermediate logs. Result-review holds are visibly labeled and distinct from
+execution elapsed time; playback seek is separate from execution progress.
+Play/pause, case navigation, keyboard operation and a mobile-width layout
+support human review. The complete outcome summary serves as an appendix.
 The browser never executes captured data or calls external services.
 
 Keep the manifest and replay alongside the exact run's independently reviewed

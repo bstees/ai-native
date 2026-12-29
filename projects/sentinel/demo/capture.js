@@ -11,6 +11,7 @@ const Ajv2020 = require("ajv/dist/2020");
 const SENTINEL = path.resolve(__dirname, "..");
 const ROOT = path.resolve(SENTINEL, "../..");
 const LAUNCHER = path.join(SENTINEL, "bin/sentinel");
+const LAUNCHER_DISPLAY = "projects/sentinel/bin/sentinel";
 const FIXTURES = path.join(SENTINEL, "testdata/cases.json");
 const REPORT_SCHEMA = path.join(SENTINEL, "schemas/report.schema.json");
 const RULES = path.join(SENTINEL, "rules/default.json");
@@ -164,26 +165,42 @@ function validateManifest(manifest) {
   const validate = ajv.compile(require(MANIFEST_SCHEMA));
   requireEvidence(validate(manifest), "Visual evidence manifest failed its schema.");
   const capturedAt = timestampMs(manifest.capturedAt);
-  let previous = -Infinity;
+  let previousUtc = -Infinity;
+  let previousElapsed = -Infinity;
+  const origin = timestampMs(manifest.events[0].atUtc);
+  requireEvidence(manifest.events[0].elapsedMs === 0, "Execution timeline must begin at zero.");
   const reportHashes = new Set();
-  for (const scene of manifest.scenes) {
+  for (const [index, scene] of manifest.scenes.entries()) {
+    const [start, complete] = manifest.events.slice(index * 2, index * 2 + 2);
     const observedAt = timestampMs(scene.observedAt);
-    requireEvidence(observedAt >= previous && observedAt <= capturedAt, "Observation timestamps are out of order.");
-    // Captures launch sequentially. Completion timestamps must accommodate
-    // the later measured wall duration; tolerate tiny rounding/clock granularity.
-    requireEvidence(!Number.isFinite(previous) || observedAt - previous >= scene.durationMs - 5,
-      "Observation chronology contradicts the measured sequential duration.");
-    previous = observedAt;
+    const startAt = timestampMs(start.atUtc);
+    const completeAt = timestampMs(complete.atUtc);
+    // Schema freezes event type/fixture/argv/status/exit and event order. Tie
+    // both clocks to the same observation timeline and to each report receipt.
+    requireEvidence(startAt >= previousUtc && completeAt >= startAt && completeAt <= capturedAt &&
+      start.elapsedMs >= previousElapsed && complete.elapsedMs > start.elapsedMs,
+      "Execution event timestamps are out of order.");
+    requireEvidence(start.fixtureId === scene.fixtureId && complete.fixtureId === scene.fixtureId &&
+      completeAt === observedAt && complete.status === scene.status && complete.rawExitCode === scene.rawExitCode,
+      "Completion event contradicts the observed report.");
+    requireEvidence(Math.abs((complete.elapsedMs - start.elapsedMs) - scene.durationMs) <= 1 &&
+      Math.abs((completeAt - startAt) - scene.durationMs) <= 5,
+      "Execution event chronology contradicts the measured duration.");
+    requireEvidence(Math.abs(startAt - origin - start.elapsedMs) <= 5 &&
+      Math.abs(completeAt - origin - complete.elapsedMs) <= 5,
+      "UTC event chronology contradicts monotonic elapsed time.");
+    previousUtc = completeAt;
+    previousElapsed = complete.elapsedMs;
     requireEvidence(!reportHashes.has(scene.reportSha256), "Duplicate report digest in visual evidence.");
     reportHashes.add(scene.reportSha256);
   }
   return manifest;
 }
 
-function makeManifest(sourceCommit, capturedAt, scenes) {
+function makeManifest(sourceCommit, capturedAt, scenes, events) {
   return validateManifest({
-    schemaVersion: 1, kind: "sentinel-visual-evidence", captureMode: "actual-fixture-run",
-    sourceCommit, capturedAt, scenes
+    schemaVersion: 2, kind: "sentinel-visual-evidence", captureMode: "actual-fixture-run",
+    sourceCommit, capturedAt, scenes, events
   });
 }
 
@@ -266,25 +283,58 @@ function captureActual(output) {
   safeOutput(output);
   const sourceCommit = cleanSource();
   const scenes = [];
+  const events = [];
+  let origin;
+  function recordEvent(event) {
+    // Only the fixed, allowlisted event shape crosses the wrapper boundary.
+    // Synchronous writes ensure a start line is actually emitted before the
+    // blocking invocation, even when stdout is a pipe (e.g. CI logs).
+    const bytes = Buffer.from("SENTINEL_ACTIVITY=" + JSON.stringify(event) + "\n");
+    let offset = 0;
+    while (offset < bytes.length) {
+      const written = fs.writeSync(process.stdout.fd, bytes, offset, bytes.length - offset);
+      requireEvidence(written > 0, "Could not emit capture activity.");
+      offset += written;
+    }
+    events.push(event);
+  }
   for (const { fixtureId } of EXPECTED_CASES) {
     const { fixture } = frozenFixture(fixtureId);
     const args = ["inspect", "--format", "json"];
     if (fixtureId === "SNT-F014") args.push("--max-file-bytes", "5");
+    const input = Buffer.from(fixture.input, "utf8");
+    const env = runnerEnvironment();
     const start = performance.now();
+    origin ??= start;
+    // Start marks the wrapper's invocation boundary, not an unobserved
+    // subprocess-internal or gate-start event. Include only the literal
+    // repository-relative launcher argv, never input or environment.
+    recordEvent({
+      type: "start", fixtureId, atUtc: new Date().toISOString(),
+      elapsedMs: Math.round(start - origin), argv: [LAUNCHER_DISPLAY, ...args]
+    });
     const result = spawnSync(LAUNCHER, args, {
-      cwd: ROOT, input: Buffer.from(fixture.input, "utf8"), shell: false,
-      stdio: ["pipe", "pipe", "pipe"], env: runnerEnvironment(),
+      cwd: ROOT, input, shell: false,
+      stdio: ["pipe", "pipe", "pipe"], env,
       timeout: TIMEOUT_MS, maxBuffer: MAX_REPORT_BYTES
     });
-    const durationMs = Math.max(1, Math.ceil(performance.now() - start));
+    const end = performance.now();
+    const durationMs = Math.max(1, Math.ceil(end - start));
     const observedAt = new Date().toISOString();
     requireEvidence(!result.error && !result.signal && typeof result.status === "number" && Buffer.isBuffer(result.stdout),
       "Actual Sentinel launcher failed or returned no report.");
-    scenes.push(projectScene(fixtureId, result.stdout, result.status, durationMs, observedAt));
-    // Child stderr is intentionally not printed or included in evidence.
+    const scene = projectScene(fixtureId, result.stdout, result.status, durationMs, observedAt);
+    // Emit the observed exit only after the report has passed all existing
+    // verification checks. Its time is the observed exit, not projection time.
+    recordEvent({
+      type: "complete", fixtureId, atUtc: observedAt,
+      elapsedMs: Math.round(end - origin), rawExitCode: scene.rawExitCode, status: scene.status
+    });
+    scenes.push(scene);
+    // Child stdout/stderr are intentionally not printed or included in evidence.
   }
   requireEvidence(cleanSource() === sourceCommit, "Committed source changed during capture.");
-  const manifest = makeManifest(sourceCommit, new Date().toISOString(), scenes);
+  const manifest = makeManifest(sourceCommit, new Date().toISOString(), scenes, events);
   const contents = JSON.stringify(manifest, null, 2) + "\n";
   writeNewFile(output, contents);
   return { manifest, digest: sha256(contents) };

@@ -35,9 +35,9 @@ button:disabled { cursor: default; opacity: .48; }
 button:not(:disabled):hover { border-color: var(--cyan); }
 button { transition: border-color .16s ease, background-color .16s ease; }
 ::selection { background: #2b5d70; color: #fff; }
-.shell { max-width: 1180px; padding: 30px 30px 48px; margin: 0 auto; }
+.shell { max-width: 1180px; padding: 24px 30px 48px; margin: 0 auto; }
 .eyebrow { font: 700 .72rem/1.35 var(--mono); text-transform: uppercase; letter-spacing: .13em; color: var(--cyan); }
-.brandbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 24px; }
+.brandbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
 .brand { display: flex; align-items: center; gap: 9px; font-weight: 780; letter-spacing: .06em; font-size: .79rem; text-transform: uppercase; }
 .brand-mark { border: 1px solid var(--cyan); color: var(--cyan); display: grid; place-items: center; width: 34px; height: 30px; border-radius: 6px; font: 700 1.04rem var(--mono); }
 .brand small { color: var(--subtle); letter-spacing: .04em; font-size: inherit; font-weight: 510; }
@@ -77,7 +77,7 @@ h1 { font-size: clamp(2.5rem, 6vw, 4.35rem); letter-spacing: -.06em; font-weight
 [data-status="block"] { --tone: var(--red); }
 [data-status="review"] { --tone: var(--amber); }
 [data-status="incomplete"] { --tone: var(--violet); }
-.small-status { color: var(--tone); }
+.small-status { color: var(--tone, var(--subtle)); }
 .panel { display: grid; grid-template-columns: minmax(0,1.25fr) minmax(0,.9fr); min-width: 0; }
 .evidence { min-width: 0; padding: 20px; border-right: 1px solid var(--line); }
 .scene-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -153,6 +153,57 @@ progress::-moz-progress-bar { background: var(--tone); border-radius: 5px; }
   .terminal-body { padding: 10px; }
   .caption { min-height: 118px; }
 }
+
+/* The activity surface uses observed wrapper events and a separate playback
+   clock. Animation only communicates an unknown in-flight state. */
+.execution { padding: 18px 20px; border-bottom: 1px solid var(--line); background: #101e2c; }
+.execution-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.execution-top h2 { font-size: 1rem; font-weight: 710; }
+.exec-state { color: var(--cyan); border: 1px solid #31566a; border-radius: 5px; padding: 5px 8px; font: 700 .71rem var(--mono); }
+.exec-state[data-status] { color: var(--tone); }
+.exec-timing { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 9px; margin: 13px 0 5px; font: .78rem var(--mono); color: var(--muted); }
+.exec-timing strong { color: var(--text); font-weight: 700; }
+.case-progress { --tone: var(--cyan); height: 10px; }
+.activity-terminal { margin-top: 13px; border: 1px solid #31435a; border-radius: 7px; background: var(--terminal); overflow: hidden; }
+.activity-terminal .terminal-bar { color: var(--muted); }
+.command-line { display: flex; gap: 10px; padding: 12px 13px 10px; color: var(--text); font: .83rem/1.5 var(--mono); overflow-wrap: anywhere; }
+.command-prompt { flex: none; color: var(--cyan); font-weight: 700; }
+.command-line code { white-space: normal; overflow-wrap: anywhere; min-width: 0; }
+.activity-body { padding: 0 13px 12px; }
+.activity-log { list-style: none; margin: 0; padding: 0; max-height: 158px; overflow-y: auto; font: .73rem/1.55 var(--mono); }
+.activity-log li { display: grid; grid-template-columns: 12ch minmax(0,1fr); gap: 12px; align-items: start; padding: 3px 0; color: var(--muted); }
+.event-time { color: var(--subtle); }
+.event-message { overflow-wrap: anywhere; }
+.event-message[data-status] { color: var(--tone); }
+.waiting { margin: 7px 0 0; font: .74rem/1.5 var(--mono); color: var(--muted); }
+.running-line { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; margin-top: 8px; }
+.running-meter { display: inline-block; width: 104px; height: 8px; position: relative; overflow: hidden; background: #26384b; border-radius: 5px; }
+.running-meter progress { width: 100%; height: 100%; opacity: 0; }
+.running-meter::after { content: ""; position: absolute; left: 34%; width: 32%; height: 100%; top: 0; background: var(--cyan); border-radius: 5px; animation: in-flight 1.35s ease-in-out infinite alternate; }
+@keyframes in-flight { from { left: 0; } to { left: 68%; } }
+.running-line span { color: var(--cyan); font: 700 .76rem var(--mono); }
+.exec-note { margin-top: 9px; font-size: .76rem; color: var(--subtle); }
+.pending-panel { padding: 16px 20px; color: var(--muted); background: var(--surface); }
+.pending-panel p { margin-top: 4px; font-size: .83rem; }
+.pending-panel strong { color: var(--text); }
+.results-appendix { padding: 16px 20px; border-top: 1px solid var(--line); }
+.results-appendix h2 { font-size: 1rem; }
+.results-appendix p { font-size: .79rem; color: var(--muted); margin-top: 5px; }
+.summary-list { margin-top: 12px; display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 8px; }
+.summary-card { border: 1px solid var(--line); background: #13202e; border-radius: 6px; padding: 10px; min-width: 0; }
+.summary-card .field-label { overflow-wrap: anywhere; }
+.summary-card .summary-status { font: 700 .82rem var(--mono); color: var(--tone,var(--subtle)); margin: 5px 0; overflow-wrap: anywhere; }
+.summary-card .summary-detail { font: .68rem/1.5 var(--mono); color: var(--muted); overflow-wrap: anywhere; }
+@media (max-width: 520px) {
+  .execution, .results-appendix, .pending-panel { padding: 13px 12px; }
+  .command-line { font-size: .73rem; padding: 9px 9px 8px; gap: 6px; }
+  .activity-body { padding: 0 9px 10px; }
+  .activity-log li { grid-template-columns: 1fr; gap: 0; }
+  .activity-log { max-height: 190px; }
+  .summary-list { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .exec-timing { font-size: .73rem; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *:before, *:after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
@@ -163,13 +214,13 @@ progress::-moz-progress-bar { background: var(--tone); border-radius: 5px; }
     <header>
       <div class="brandbar">
         <div class="brand"><span class="brand-mark" aria-hidden="true">AI</span> AI Native <small>/ Visual evidence</small></div>
-        <span class="flag">Recorded results</span>
+        <span class="flag">Captured execution</span>
       </div>
       <div class="hero">
         <div>
           <div class="eyebrow">Sentinel foundation / Fixture verification</div>
-          <h1>Inspect.<br>Verify. Replay.</h1>
-          <p>Four deliberately bounded fixtures, observed through the unchanged Sentinel launcher. Inspect the status, the raw exit and the runtime checks behind every result.</p>
+          <h1>Sentinel in action.</h1>
+          <p>Run four bounded fixtures through the unchanged Sentinel CLI. Follow the recorded command, measured execution and actual outcomes.</p>
         </div>
         <div class="source" id="source" aria-label="Captured source identity">
           <dl>
@@ -178,7 +229,7 @@ progress::-moz-progress-bar { background: var(--tone); border-radius: 5px; }
           </dl>
         </div>
       </div>
-      <p class="notice"><strong>Curated offline replay.</strong> Captions and 72-second pacing present recorded metadata, not a live screen recording, real runtime, new test or safety certification. No source input or raw report content is shown. Before relying on this replay as evidence, verify its artifact hash, source commit and independently reviewed runner receipt; structural validation alone is not attestation.</p>
+      <p class="notice"><strong>Offline execution-event replay.</strong> Measured intervals play at actual speed; four-second review holds follow each observed exit. Captions explain the recorded wrapper events, not a live process or raw terminal output. Gate results appear together only after the report is validated. No input or raw report content is shown. Verify the artifact hash, source commit and independently reviewed runner receipt before relying on this evidence.</p>
     </header>
 
     <noscript><p class="error">Enable JavaScript to replay the embedded, offline evidence.</p></noscript>
@@ -186,18 +237,45 @@ progress::-moz-progress-bar { background: var(--tone); border-radius: 5px; }
     <main class="replay" id="replay" tabindex="0" aria-label="Sentinel visual evidence replay" hidden>
       <section class="transport" aria-label="Replay controls">
         <div class="transport-top">
-          <div class="transport-title"><h2>Observed fixture run</h2><span>4 scenes · 01:12</span></div>
+          <div class="transport-title"><h2>Playback</h2><span id="playback-duration">4 cases</span></div>
           <div class="controls">
             <button class="btn" id="previous-scene" type="button" aria-label="Previous scene">← Previous</button>
             <button class="btn primary" id="play-toggle" type="button">▶ Play</button>
             <button class="btn" id="next-scene" type="button" aria-label="Next scene">Next →</button>
           </div>
         </div>
-        <div class="clock"><span id="elapsed">00:00 / 01:12</span><span id="scene-position">Scene 1 of 4</span></div>
-        <input id="seek" aria-label="Seek in curated replay" type="range" min="0" max="72" step="0.1" value="0">
+        <div class="clock"><span id="elapsed">00:00 / 00:00</span><span id="scene-position">Scene 1 of 4</span></div>
+        <input id="seek" aria-label="Seek playback (not execution progress)" type="range" min="0" max="1" step="0.001" value="0">
         <div class="scene-select" id="scene-select" aria-label="Jump to a fixture scene"></div>
       </section>
-      <div class="panel">
+      <section class="execution" aria-label="Observed execution progress">
+        <div class="execution-top"><h2>Execution progress</h2><span class="exec-state" id="execution-state">Ready</span></div>
+        <div class="exec-timing">
+          <span id="case-progress-count">0/4 cases complete</span>
+          <span id="execution-elapsed">Case elapsed <strong>0.000 s</strong></span>
+          <span id="capture-elapsed">Capture elapsed <strong>0.000 s</strong></span>
+        </div>
+        <progress class="case-progress" id="case-progress" max="4" value="0" aria-label="Cases completed by observed process exit"></progress>
+        <div class="activity-terminal">
+          <div class="terminal-bar"><span>Captured CLI activity</span><span>Allowlisted wrapper events</span></div>
+          <div class="command-line"><span class="command-prompt" aria-hidden="true">$</span><code id="command"></code></div>
+          <div class="activity-body">
+            <ol id="activity-log" class="activity-log" aria-label="Observed wrapper events"></ol>
+            <div class="running-line" id="running-line">
+              <span class="running-meter"><progress id="running-progress" aria-label="Invocation in progress; completion percentage unknown"></progress></span>
+              <span>Running • progress unknown</span>
+            </div>
+            <p class="waiting" id="activity-note"></p>
+          </div>
+        </div>
+        <p class="exec-note" id="execution-note">Case progress changes only when a captured completion event is reached in playback.</p>
+      </section>
+      <section class="pending-panel" id="pending-panel">
+        <span class="eyebrow" id="pending-case"></span>
+        <p><strong>Waiting for the observed exit.</strong> Status, coverage, checks and report receipt are unavailable until the captured completion event. No intermediate check timing was recorded.</p>
+        <p id="pending-expectation"></p>
+      </section>
+      <div class="panel" id="result-panel" hidden>
         <section class="evidence" aria-labelledby="scene-heading">
           <div class="scene-meta">
             <span class="eyebrow" id="case-id">Fixture</span>
@@ -230,9 +308,9 @@ progress::-moz-progress-bar { background: var(--tone); border-radius: 5px; }
             <p id="caption-text"></p>
           </div>
         </section>
-        <aside class="detail" aria-labelledby="runtime-heading">
+        <aside class="detail" id="detail-panel" aria-labelledby="runtime-heading">
           <div class="detail-heading">
-            <div><div class="eyebrow">Runtime preflight</div><h3 id="runtime-heading">Confinement checks</h3></div>
+            <div><div class="eyebrow">Returned with report</div><h3 id="runtime-heading">Confinement checks</h3></div>
             <span class="gate-count" id="gate-count"></span>
           </div>
           <ul class="gate-list" id="gate-list"></ul>
@@ -247,6 +325,12 @@ progress::-moz-progress-bar { background: var(--tone); border-radius: 5px; }
           </div>
         </aside>
       </div>
+      <section class="results-appendix" aria-label="Completed case summary">
+        <h2>Evidence summary</h2>
+        <p>Appendix • only observed completions at the current playback position appear as results.</p>
+        <p id="summary-empty">No observed exits yet.</p>
+        <div class="summary-list" id="summary-list"></div>
+      </section>
     </main>
     <footer class="footer">
       <p>Keyboard: focus the replay panel, then Space to play or pause, ←/→ to change scenes, Home/End to seek. Controls are also operable individually. Captions are always visible.</p>
@@ -257,8 +341,7 @@ progress::-moz-progress-bar { background: var(--tone); border-radius: 5px; }
   <script id="replay-script">
 (() => {
   'use strict';
-  const SCENE_MS = 18000;
-  const TOTAL_MS = 4 * SCENE_MS;
+  const REVIEW_HOLD_MS = 4000;
   const info = {
     'SNT-F001': {
       name: 'Benign input',
@@ -329,27 +412,54 @@ progress::-moz-progress-bar { background: var(--tone); border-radius: 5px; }
     // before embedding. These checks only prevent misleading rendering of
     // a corrupted or truncated artifact; they are not a test or signature.
     const requiredIds = Object.keys(info);
-    if (manifest.schemaVersion !== 1 || manifest.kind !== 'sentinel-visual-evidence' ||
+    if (manifest.schemaVersion !== 2 || manifest.kind !== 'sentinel-visual-evidence' ||
         manifest.captureMode !== 'actual-fixture-run' || !Array.isArray(manifest.scenes) ||
-        manifest.scenes.length !== 4 ||
-        manifest.scenes.some((scene, index) => scene.fixtureId !== requiredIds[index])) {
+        manifest.scenes.length !== 4 || !Array.isArray(manifest.events) || manifest.events.length !== 8 ||
+        manifest.scenes.some((scene, index) => {
+          const start = manifest.events[index * 2];
+          const complete = manifest.events[index * 2 + 1];
+          return scene.fixtureId !== requiredIds[index] || !start || !complete ||
+            start.type !== 'start' || complete.type !== 'complete' ||
+            start.fixtureId !== scene.fixtureId || complete.fixtureId !== scene.fixtureId ||
+            !Array.isArray(start.argv) || !Number.isSafeInteger(start.elapsedMs) ||
+            !Number.isSafeInteger(complete.elapsedMs) || complete.elapsedMs <= start.elapsedMs ||
+            complete.status !== scene.status || complete.rawExitCode !== scene.rawExitCode ||
+            (index === 0 ? start.elapsedMs !== 0 : start.elapsedMs < manifest.events[index * 2 - 1].elapsedMs);
+        })) {
       throw new Error('Invalid embedded replay');
     }
 
     put('source-commit', manifest.sourceCommit);
     put('capture-time', manifest.capturedAt);
     const scenes = manifest.scenes;
-    const sceneButtons = scenes.map((scene, index) => {
+    // Keep the captured monotonic sequence; review holds are editorial time,
+    // explicitly marked in the viewer and never counted as execution.
+    const timeline = scenes.map((scene, index) => {
+      const start = manifest.events[index * 2];
+      const complete = manifest.events[index * 2 + 1];
+      const added = index * REVIEW_HOLD_MS;
+      return {
+        scene, start, complete,
+        playbackStart: start.elapsedMs + added,
+        playbackComplete: complete.elapsedMs + added,
+        reviewEnd: complete.elapsedMs + added + REVIEW_HOLD_MS
+      };
+    });
+    const TOTAL_MS = timeline.at(-1).reviewEnd;
+    const seconds = ms => (ms / 1000).toFixed(3) + ' s';
+    get('seek').max = String(TOTAL_MS / 1000);
+    put('playback-duration', scenes.length + ' cases · ' + toTime(TOTAL_MS) + ' incl. review holds');
+
+    const sceneButtons = timeline.map(({ scene, playbackStart }, index) => {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'scene-button';
-      button.dataset.status = scene.status;
       button.setAttribute('aria-pressed', 'false');
       button.append(node('span', 'number', '0' + (index + 1)),
         node('span', 'tag', scene.fixtureId.replace('SNT-', '')),
         node('span', 'name', info[scene.fixtureId].name),
-        node('span', 'small-status', scene.status.toUpperCase()));
-      button.addEventListener('click', () => jump(index * SCENE_MS));
+        node('span', 'small-status', 'Pending'));
+      button.addEventListener('click', () => jump(playbackStart));
       get('scene-select').append(button);
       return button;
     });
@@ -360,64 +470,163 @@ progress::-moz-progress-bar { background: var(--tone); border-radius: 5px; }
     let anchorTime = 0;
     let timer = null;
     let selected = -1;
+    let resultVisible = false;
     let captionIndex = -1;
+    let lastEventCount = -1;
 
-    function showScene(index) {
+    function showScene(index, complete) {
       const scene = scenes[index];
       const data = info[scene.fixtureId];
       selected = index;
+      resultVisible = complete;
       captionIndex = -1;
       put('case-id', scene.fixtureId);
       put('scene-heading', data.name);
+      put('pending-case', scene.fixtureId + ' · ' + data.name);
+      put('pending-expectation', data.captions[0]);
       get('spec-ids').replaceChildren(...scene.specIds.map(id => node('span', 'spec-pill', id)));
-      get('terminal').dataset.status = scene.status;
-      put('status', scene.status.toUpperCase());
-      put('raw-exit', 'RAW EXIT ' + scene.rawExitCode);
-      put('result-note', data.note);
-      get('expected').dataset.status = scene.expectedStatus;
-      put('expected', scene.expectedStatus.toUpperCase());
-      put('finding-count', scene.findingCount);
-      put('rule-ids', scene.ruleIds.length ? scene.ruleIds.join(', ') : 'None');
-      const c = scene.coverage;
-      get('coverage').dataset.status = c.complete ? 'pass' : 'incomplete';
-      put('coverage-state', c.complete ? 'COMPLETE' : 'INCOMPLETE');
-      get('progress').max = Math.max(1, c.filesSeen);
-      get('progress').value = c.filesScanned;
-      put('coverage-counts', c.filesScanned + '/' + c.filesSeen + ' scanned · ' +
-        c.bytesScanned + ' bytes · ' + c.skippedCount + ' skipped');
-      const passed = scene.gateResults.filter(gate => gate.outcome === 'passed').length;
-      put('gate-count', passed + '/' + scene.gateResults.length + ' passed');
-      const gateNodes = scene.gateResults.map(gate => {
-        const item = document.createElement('li');
-        const description = document.createElement('div');
-        description.append(node('div', 'gate-name', gateLabels[gate.id] || gate.id),
-          node('div', 'gate-id', gate.id));
-        item.append(description, node('span', 'gate-outcome', gate.outcome.toUpperCase()));
-        return item;
-      });
-      get('gate-list').replaceChildren(...gateNodes);
-      put('actual-duration', scene.durationMs + ' ms (' + (scene.durationMs / 1000).toFixed(3) + ' s)');
-      put('observed-at', scene.observedAt);
-      put('rule-identity', 'Schema ' + scene.ruleIdentity.schemaVersion + ' · ' +
-        scene.ruleIdentity.count + ' rules · SHA-256 ' + scene.ruleIdentity.sha256);
-      put('report-digest', scene.reportSha256);
-      put('scene-position', 'Scene ' + (index + 1) + ' of ' + scenes.length);
+
+      get('result-panel').hidden = !complete;
+      get('detail-panel').hidden = !complete;
+      get('pending-panel').hidden = complete;
+      get('running-line').hidden = complete;
+      get('running-progress').hidden = complete;
+      if (!complete) {
+        // Clear the previously selected case as well as hiding its report.
+        // The next result is not visible before its captured completion.
+        for (const id of ['status', 'raw-exit', 'result-note', 'expected', 'finding-count',
+          'rule-ids', 'coverage-state', 'coverage-counts', 'gate-count', 'actual-duration',
+          'observed-at', 'rule-identity', 'report-digest', 'caption-step', 'caption-text']) {
+          put(id, '');
+        }
+        get('gate-list').replaceChildren();
+        get('progress').value = 0;
+        delete get('terminal').dataset.status;
+        delete get('expected').dataset.status;
+        delete get('coverage').dataset.status;
+      } else {
+        get('terminal').dataset.status = scene.status;
+        put('status', scene.status.toUpperCase());
+        put('raw-exit', 'RAW EXIT ' + scene.rawExitCode);
+        put('result-note', data.note);
+        get('expected').dataset.status = scene.expectedStatus;
+        put('expected', scene.expectedStatus.toUpperCase());
+        put('finding-count', scene.findingCount);
+        put('rule-ids', scene.ruleIds.length ? scene.ruleIds.join(', ') : 'None');
+        const c = scene.coverage;
+        get('coverage').dataset.status = c.complete ? 'pass' : 'incomplete';
+        put('coverage-state', c.complete ? 'COMPLETE' : 'INCOMPLETE');
+        get('progress').max = Math.max(1, c.filesSeen);
+        get('progress').value = c.filesScanned;
+        put('coverage-counts', c.filesScanned + '/' + c.filesSeen + ' scanned · ' +
+          c.bytesScanned + ' bytes · ' + c.skippedCount + ' skipped');
+        const passed = scene.gateResults.filter(gate => gate.outcome === 'passed').length;
+        put('gate-count', passed + '/' + scene.gateResults.length + ' passed');
+        const gateNodes = scene.gateResults.map(gate => {
+          const item = document.createElement('li');
+          const description = document.createElement('div');
+          description.append(node('div', 'gate-name', gateLabels[gate.id] || gate.id),
+            node('div', 'gate-id', gate.id));
+          item.append(description, node('span', 'gate-outcome', gate.outcome.toUpperCase()));
+          return item;
+        });
+        get('gate-list').replaceChildren(...gateNodes);
+        put('actual-duration', scene.durationMs + ' ms (' + seconds(scene.durationMs) + ')');
+        put('observed-at', scene.observedAt);
+        put('rule-identity', 'Schema ' + scene.ruleIdentity.schemaVersion + ' · ' +
+          scene.ruleIdentity.count + ' rules · SHA-256 ' + scene.ruleIdentity.sha256);
+        put('report-digest', scene.reportSha256);
+      }
+      put('scene-position', 'Case ' + (index + 1) + ' of ' + scenes.length);
       sceneButtons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
       get('previous-scene').disabled = index === 0;
       get('next-scene').disabled = index === scenes.length - 1;
     }
 
+    function updateActivity(index, completed, reachedEvents) {
+      if (lastEventCount === reachedEvents) return;
+      lastEventCount = reachedEvents;
+      const list = get('activity-log');
+      list.replaceChildren(...manifest.events.slice(0, reachedEvents).map(event => {
+        const li = document.createElement('li');
+        const start = event.type === 'start';
+        const time = node('time', 'event-time', '+' + seconds(event.elapsedMs));
+        time.setAttribute('datetime', event.atUtc);
+        time.setAttribute('title', 'Captured ' + event.atUtc);
+        const message = node('span', 'event-message', event.fixtureId + (start ?
+          ' · Invocation start (' + event.atUtc + ')' :
+          ' · Validated completion: ' + event.status.toUpperCase() + ' · raw exit ' + event.rawExitCode + ' (' + event.atUtc + ')'));
+        if (!start) message.dataset.status = event.status;
+        li.append(time, message);
+        return li;
+      }));
+      list.scrollTop = list.scrollHeight;
+
+      get('case-progress').value = completed;
+      put('case-progress-count', completed + '/' + scenes.length + ' cases complete');
+      put('command', timeline[index].start.argv.join(' '));
+      const summaries = scenes.slice(0, completed).map(scene => {
+        const card = document.createElement('div');
+        card.className = 'summary-card';
+        card.dataset.status = scene.status;
+        const gates = scene.gateResults.filter(gate => gate.outcome === 'passed').length;
+        card.append(node('div', 'field-label', scene.fixtureId),
+          node('div', 'summary-status', scene.status.toUpperCase() + ' · exit ' + scene.rawExitCode),
+          node('div', 'summary-detail', gates + '/' + scene.gateResults.length + ' checks · ' + seconds(scene.durationMs)));
+        return card;
+      });
+      get('summary-list').replaceChildren(...summaries);
+      get('summary-empty').hidden = completed > 0;
+      sceneButtons.forEach((button, i) => {
+        const status = i < completed ? scenes[i].status : i === index ? 'running' : 'pending';
+        if (i < completed) button.dataset.status = status;
+        else delete button.dataset.status;
+        button.children[3].textContent = status.toUpperCase();
+      });
+    }
+
     function update() {
-      const index = Math.min(scenes.length - 1, Math.floor(position / SCENE_MS));
-      if (selected !== index) showScene(index);
-      const step = Math.min(2, Math.floor((position - index * SCENE_MS) / 6000));
-      if (captionIndex !== step) {
-        captionIndex = step;
-        put('caption-step', ['Declared behavior', 'Observed result', 'Verification boundary'][step]);
-        put('caption-text', info[scenes[index].fixtureId].captions[step]);
+      let index = 0;
+      for (let i = 1; i < timeline.length; i++) {
+        if (position >= timeline[i].playbackStart) index = i;
+      }
+      const run = timeline[index];
+      const complete = position >= run.playbackComplete;
+      const inHold = complete && position < run.reviewEnd;
+      const completed = index + (complete ? 1 : 0);
+      const reachedEvents = index * 2 + (complete ? 2 : 1);
+      const captureElapsed = !complete
+        ? Math.min(run.complete.elapsedMs, run.start.elapsedMs + (position - run.playbackStart))
+        : inHold ? run.complete.elapsedMs : Math.min(timeline.at(-1).complete.elapsedMs,
+          run.complete.elapsedMs + (position - run.reviewEnd));
+      const caseElapsed = Math.max(0, Math.min(run.complete.elapsedMs - run.start.elapsedMs,
+        captureElapsed - run.start.elapsedMs));
+      if (selected !== index || resultVisible !== complete) showScene(index, complete);
+      updateActivity(index, completed, reachedEvents);
+      put('execution-elapsed', 'Case elapsed ' + seconds(caseElapsed));
+      put('capture-elapsed', 'Capture elapsed ' + seconds(captureElapsed));
+
+      const executionState = get('execution-state');
+      if (!complete) {
+        delete executionState.dataset.status;
+        executionState.textContent = 'Running · replay';
+        put('activity-note', 'Invocation started. No intermediate child events were captured; waiting for the buffered report and raw process exit.');
+        put('execution-note', 'Measured execution interval • the case completion count changes only at its captured, validated exit.');
+      } else {
+        executionState.dataset.status = run.scene.status;
+        executionState.textContent = 'Report validated · ' + run.scene.status.toUpperCase();
+        put('activity-note', 'Observed raw exit ' + run.complete.rawExitCode + ' · returned report validated. All reported checks are revealed together below.');
+        put('execution-note', inHold ? 'Four-second review hold • capture clock paused (editorial time).' :
+          index === timeline.length - 1 ? 'All four observed cases completed. Playback finished.' : 'Between recorded invocations • no child in progress.');
+        const step = position < run.playbackComplete + REVIEW_HOLD_MS / 2 ? 1 : 2;
+        if (captionIndex !== step) {
+          captionIndex = step;
+          put('caption-step', ['Declared behavior', 'Observed result', 'Verification boundary'][step]);
+          put('caption-text', info[run.scene.fixtureId].captions[step]);
+        }
       }
       get('seek').value = String(position / 1000);
-      get('seek').setAttribute('aria-valuetext', toTime(position) + ' of ' + toTime(TOTAL_MS));
+      get('seek').setAttribute('aria-valuetext', 'Playback ' + toTime(position) + ' of ' + toTime(TOTAL_MS));
       put('elapsed', toTime(position) + ' / ' + toTime(TOTAL_MS));
     }
 
@@ -463,13 +672,13 @@ progress::-moz-progress-bar { background: var(--tone); border-radius: 5px; }
       timer = setInterval(tick, 100);
     }
 
-    function previous() { jump(Math.max(0, selected - 1) * SCENE_MS); }
-    function next() { jump(Math.min(scenes.length - 1, selected + 1) * SCENE_MS); }
+    function previous() { jump(timeline[Math.max(0, selected - 1)].playbackStart); }
+    function next() { jump(timeline[Math.min(scenes.length - 1, selected + 1)].playbackStart); }
 
     get('previous-scene').addEventListener('click', previous);
     get('next-scene').addEventListener('click', next);
     get('play-toggle').addEventListener('click', toggle);
-    get('seek').addEventListener('input', event => jump(Number(event.target.value) * 1000));
+    get('seek').addEventListener('input', event => jump(Math.round(Number(event.target.value) * 1000)));
     get('replay').addEventListener('keydown', event => {
       if (event.target !== get('replay') || event.altKey || event.ctrlKey || event.metaKey) return;
       const actions = {

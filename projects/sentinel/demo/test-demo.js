@@ -111,16 +111,34 @@ function syntheticScene(c, i) {
     findingCount: c.ruleIds.length
   };
 }
+function syntheticEvents(scenes) {
+  const origin = Date.parse(scenes[0].observedAt) - scenes[0].durationMs;
+  return scenes.flatMap(scene => {
+    const finish = Date.parse(scene.observedAt);
+    const start = finish - scene.durationMs;
+    const argv = ['projects/sentinel/bin/sentinel', 'inspect', '--format', 'json'];
+    if (scene.fixtureId === 'SNT-F014') argv.push('--max-file-bytes', '5');
+    return [
+      { type: 'start', fixtureId: scene.fixtureId, atUtc: new Date(start).toISOString(),
+        elapsedMs: start - origin, argv },
+      { type: 'complete', fixtureId: scene.fixtureId, atUtc: scene.observedAt,
+        elapsedMs: finish - origin, rawExitCode: scene.rawExitCode, status: scene.status }
+    ];
+  });
+}
+
 function syntheticManifest() {
   // The actual-fixture-run tag is part of the production schema's shape.
   // Here it is tested synthetically in memory, never used as real evidence.
+  const scenes = cases.map(syntheticScene);
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     kind: 'sentinel-visual-evidence',
     captureMode: 'actual-fixture-run',
     sourceCommit: syntheticSource,
     capturedAt: syntheticCapturedAt,
-    scenes: cases.map(syntheticScene)
+    scenes,
+    events: syntheticEvents(scenes)
   };
 }
 
@@ -154,7 +172,8 @@ test('pure projection retains exactly four independent tuples and strips raw fie
     assert.ok(!output.includes(fixture.input), 'no raw fixture');
     return actual;
   });
-  const m = makeManifest(syntheticSource, syntheticCapturedAt, scenes);
+  const m = makeManifest(syntheticSource, syntheticCapturedAt, scenes, expected.events);
+  assert.throws(() => makeManifest(syntheticSource, syntheticCapturedAt, scenes), 'events are mandatory');
   assert.deepEqual(m, expected);
   assert.equal(manifestSchemaCheck(m), true);
   assert.doesNotThrow(() => validateManifest(m));
@@ -224,7 +243,7 @@ const manifestMutations = [
   ['unknown nested credential', m => { m.scenes[0].gateResults[0].credential = 'SYNTHETIC_TEST_SECRET'; }],
   ['unknown rule identity field', m => { m.scenes[0].ruleIdentity.rawOutput = 'SYNTHETIC_TEST_SECRET'; }],
   ['synthetic capture mode', m => { m.captureMode = 'synthetic-fixture-run'; }],
-  ['wrong manifest version', m => { m.schemaVersion = 2; }],
+  ['wrong manifest version', m => { m.schemaVersion = 1; }],
   ['wrong root kind', m => { m.kind = 'screen-recording'; }],
   ['invalid commit', m => { m.sourceCommit = 'abc'; }],
   ['injected HTML in source commit', m => { m.sourceCommit = '</script><img src=x onerror=alert(1)>'; }],
@@ -266,6 +285,98 @@ const manifestMutations = [
   ['capture timestamp before final observation', m => { m.capturedAt = '2000-01-01T00:00:03.000Z'; }]
 ];
 
+const eventMutations = [
+  ['missing entire timeline', m => { delete m.events; }],
+  ['empty timeline', m => { m.events = []; }],
+  ['missing completion', m => { m.events.pop(); }],
+  ['extra event', m => { m.events.push(clone(m.events[7])); }],
+  ['duplicated start', m => { m.events[1] = clone(m.events[0]); }],
+  ['duplicated completion', m => { m.events[3] = clone(m.events[1]); }],
+  ['reversed start and completion', m => { [m.events[0], m.events[1]] = [m.events[1], m.events[0]]; }],
+  ['gate event fabricated before exit', m => { m.events[0].type = 'gate-passed'; }],
+  ['unknown event type', m => { m.events[0].type = 'heartbeat'; }],
+  ['wrong fixture identity', m => { m.events[2].fixtureId = 'SNT-F001'; }],
+  ['invented fixture identity', m => { m.events[5].fixtureId = 'SNT-F999'; }],
+  ['event with unexpected raw field', m => { m.events[0].stdout = 'SYNTHETIC_TEST_SECRET'; }],
+  ['event with raw stderr', m => { m.events[1].stderr = 'SYNTHETIC_TEST_SECRET'; }],
+  ['event with raw input', m => { m.events[0].input = 'SYNTHETIC_TEST_SECRET'; }],
+  ['event with invented progress', m => { m.events[0].progress = 0.9; }],
+  ['event with raw environment', m => { m.events[0].env = { SECRET: 'SYNTHETIC_TEST_SECRET' }; }],
+  ['completion with command field', m => { m.events[1].argv = clone(m.events[0].argv); }],
+  ['start claims completion code', m => { m.events[0].rawExitCode = 0; }],
+  ['start prematurely claims observed status', m => { m.events[0].status = 'pass'; }],
+  ['missing command', m => { delete m.events[0].argv; }],
+  ['forged launcher path', m => { m.events[0].argv[0] = '/private/SYNTHETIC_TEST_SECRET'; }],
+  ['forged operation', m => { m.events[0].argv[1] = 'scan'; }],
+  ['hidden character in command', m => { m.events[0].argv[1] = 'inspect\u202e'; }],
+  ['HTML injection in command', m => { m.events[0].argv[1] = '</script><img src=x onerror=alert(1)>'; }],
+  ['shell injection in argument', m => { m.events[0].argv[3] = 'json; echo SYNTHETIC_TEST_SECRET'; }],
+  ['unapproved extra argument', m => { m.events[0].argv.push('--raw'); }],
+  ['F014 limit omitted', m => { m.events[6].argv.splice(4); }],
+  ['F014 limit wrong', m => { m.events[6].argv[5] = '50'; }],
+  ['completion missing scanner exit', m => { delete m.events[1].rawExitCode; }],
+  ['completion wrong nonzero scanner exit', m => { m.events[3].rawExitCode = 0; }],
+  ['completion wrong observed status', m => { m.events[3].status = 'pass'; }],
+  ['incomplete event rewritten as pass', m => { m.events[7].rawExitCode = 0; m.events[7].status = 'pass'; }],
+  ['event missing UTC', m => { delete m.events[0].atUtc; }],
+  ['event UTC is not canonical', m => { m.events[0].atUtc = '2000-01-01T00:00:00.950+00:00'; }],
+  ['event UTC calendar rollover', m => { m.events[0].atUtc = '2000-02-31T00:00:00.950Z'; }],
+  ['event timestamp is malformed', m => { m.events[0].atUtc = 'not-a-date'; }],
+  ['event completion UTC differs from observedAt', m => { m.events[1].atUtc = '2000-01-01T00:00:01.020Z'; }],
+  ['event has negative elapsed duration', m => { m.events[0].elapsedMs = -1; }],
+  ['nonzero origin offset', m => { m.events[0].elapsedMs = 1; }],
+  ['event missing monotonic duration', m => { delete m.events[0].elapsedMs; }],
+  ['event fractional elapsed duration', m => { m.events[1].elapsedMs = 50.1; }],
+  ['event nonfinite duration', m => { m.events[1].elapsedMs = Infinity; }],
+  ['event reverse monotonic clock', m => { m.events[2].elapsedMs = 49; }],
+  ['event reverse UTC clock', m => { m.events[2].atUtc = '2000-01-01T00:00:00.900Z'; }],
+  ['event measured completion too early', m => { m.events[1].elapsedMs = 10; }],
+  ['zero-length event cannot claim one millisecond of execution', m => {
+    m.scenes[0].durationMs = 1;
+    m.scenes[0].observedAt = m.events[0].atUtc;
+    m.events[1].atUtc = m.events[0].atUtc;
+    m.events[1].elapsedMs = 0;
+  }],
+  ['event measured completion too late', m => { m.events[1].elapsedMs = 100; }],
+  ['inconsistent cross-case elapsed gap', m => { m.events[2].elapsedMs = 51; m.events[3].elapsedMs = 101; }],
+  ['inconsistent cross-case UTC gap', m => { m.events[2].atUtc = '2000-01-01T00:00:01.100Z'; }]
+];
+
+test('timeline schema structurally freezes events while semantic checks reconcile both clocks', () => {
+  const candidate = syntheticManifest();
+  assert.equal(manifestSchemaCheck(candidate), true);
+  // These structural failures must be rejected by the schema independently
+  // of the capture implementation's projection or chronology validator.
+  for (const mutate of [
+    m => { m.events[0].stdout = 'SYNTHETIC_TEST_SECRET'; },
+    m => { m.events[0].argv.push('--raw'); },
+    m => { m.events[6].argv[5] = '50'; },
+    m => { m.events[7].rawExitCode = 0; },
+    m => { m.events.pop(); }
+  ]) {
+    const bad = clone(candidate); mutate(bad);
+    assert.equal(manifestSchemaCheck(bad), false);
+  }
+  // Valid field types and enum values are not sufficient: a fabricated
+  // timeline can still contradict the corresponding measured scene.
+  const contradictory = clone(candidate);
+  contradictory.events[2].elapsedMs = 500;
+  contradictory.events[3].elapsedMs = 550;
+  assert.equal(manifestSchemaCheck(contradictory), true);
+  assert.throws(() => validateManifest(contradictory));
+});
+
+test('renderer and manifest validator reject forged, missing, contradictory or unsafe execution events', async t => {
+  for (const [name, mutate] of eventMutations) {
+    await t.test(name, () => {
+      const candidate = syntheticManifest();
+      mutate(candidate);
+      assert.throws(() => validateManifest(candidate));
+      assert.throws(() => renderManifest(candidate));
+    });
+  }
+});
+
 test('renderer and manifest validator both reject unreviewed, malformed and contradictory evidence', async t => {
   for (const [name, mutate] of manifestMutations) {
     await t.test(name, () => {
@@ -285,9 +396,9 @@ test('synthetic non-delivered rendering has an offline inert manifest and access
   assert.equal(typeof html, 'string');
   assert.match(html, /<!doctype html>/i);
   assert.match(html, /<meta[^>]+name=["']viewport["']/i);
-  assert.match(html, /pac(?:ed|ing)/i);
+  assert.match(html, /(?:pac(?:ed|ing)|(?:result|editorial) hold)/i);
   assert.match(html, /replay/i);
-  assert.match(html, /screen recording/i);
+  assert.match(html, /(?:screen recording|live process)/i);
   const data = html.match(/<script\b(?=[^>]*\bid=["']evidence-data["'])(?=[^>]*\btype=["']application\/octet-stream["'])[^>]*>([A-Za-z0-9+/=]+)<\/script>/);
   assert.ok(data, 'inert base64 manifest, not interpolated script');
   assert.deepEqual(JSON.parse(Buffer.from(data[1], 'base64').toString('utf8')), before);
@@ -320,6 +431,189 @@ test('synthetic non-delivered rendering has an offline inert manifest and access
   // render output is only the in-memory return value inspected above.
 });
 
+// A narrow DOM/clock harness executes the static viewer script with an
+// independent, explicitly synthetic timeline. This is a behavioral unit test,
+// not a browser layout or accessibility certification, and no artifact is
+// written or delivered. Browser QA separately uses actual captured evidence.
+function runSyntheticViewer(manifest) {
+  const html = renderManifest(manifest);
+  const byId = new Map();
+  class Element {
+    constructor(tag, attributes = '') {
+      this.tagName = tag.toUpperCase();
+      this.dataset = {};
+      this.attrs = new Map();
+      this.listeners = new Map();
+      this.children = [];
+      this._text = '';
+      this.classList = {
+        add: value => this.setAttribute('class', [this.getAttribute('class'), value].filter(Boolean).join(' ')),
+        remove: value => this.setAttribute('class', (this.getAttribute('class') || '').split(' ').filter(x => x !== value).join(' ')),
+        toggle: (value, force) => {
+          const add = force ?? !(this.getAttribute('class') || '').split(' ').includes(value);
+          if (add) this.classList.add(value); else this.classList.remove(value);
+          return add;
+        }
+      };
+      for (const m of attributes.matchAll(/([\w:-]+)(?:="([^"]*)")?/g)) this.attrs.set(m[1], m[2] ?? '');
+    }
+    setAttribute(key, value) { this.attrs.set(key, String(value)); }
+    getAttribute(key) { return this.attrs.get(key) ?? null; }
+    hasAttribute(key) { return this.attrs.has(key); }
+    removeAttribute(key) { this.attrs.delete(key); }
+    get hidden() { return this.hasAttribute('hidden'); }
+    set hidden(value) { if (value) this.setAttribute('hidden', ''); else this.removeAttribute('hidden'); }
+    get value() { return this.getAttribute('value') ?? ''; }
+    set value(value) { this.setAttribute('value', value); }
+    get max() { return this.getAttribute('max') ?? ''; }
+    set max(value) { this.setAttribute('max', value); }
+    get disabled() { return this.hasAttribute('disabled'); }
+    set disabled(value) { if (value) this.setAttribute('disabled', ''); else this.removeAttribute('disabled'); }
+    get textContent() { return this._text + this.children.map(child => child.textContent).join(''); }
+    set textContent(value) { this._text = String(value); this.children = []; }
+    append(...items) {
+      this.children.push(...items.map(value => {
+        if (typeof value === 'string') {
+          const child = new Element('#text'); child.textContent = value; return child;
+        }
+        return value;
+      }));
+    }
+    replaceChildren(...items) { this._text = ''; this.children = []; this.append(...items); }
+    addEventListener(event, listener) { this.listeners.set(event, listener); }
+    fire(event, properties = {}) {
+      const listener = this.listeners.get(event);
+      assert.ok(listener, 'expected listener for ' + event);
+      listener({ target: this, preventDefault() {}, ...properties });
+    }
+  }
+  for (const m of html.matchAll(/<([a-z][a-z0-9-]*)\b([^<>]*\bid="([^"]+)"[^<>]*)>/gi)) {
+    byId.set(m[3], new Element(m[1], m[2]));
+  }
+  const get = id => {
+    const element = byId.get(id);
+    assert.ok(element, 'expected DOM element #' + id);
+    return element;
+  };
+  get('evidence-data').textContent = html.match(/<script\b[^>]*id="evidence-data"[^>]*>([A-Za-z0-9+/=]+)<\/script>/)[1];
+  const script = html.match(/<script id="replay-script">([\s\S]*?)<\/script>/)[1];
+  let now = 0;
+  const callbacks = new Map();
+  let handle = 0;
+  const schedule = fn => { callbacks.set(++handle, fn); return handle; };
+  const context = {
+    document: { getElementById: get, createElement: tag => new Element(tag) },
+    TextDecoder, Uint8Array, atob,
+    performance: { now: () => now },
+    setInterval: schedule, clearInterval: id => callbacks.delete(id),
+    requestAnimationFrame: schedule, cancelAnimationFrame: id => callbacks.delete(id)
+  };
+  new vm.Script(script).runInNewContext(context);
+  assert.equal(get('load-error').hidden, true, 'valid evidence rendered without script error');
+  assert.equal(get('replay').hidden, false, 'valid evidence reveals replay');
+  const tick = ms => { now += ms; for (const fn of [...callbacks.values()]) fn(now); };
+  const seek = ms => { get('seek').value = String(ms / 1000); get('seek').fire('input'); };
+  return { get, tick, seek };
+}
+
+function syntheticViewerManifest() {
+  const manifest = syntheticManifest();
+  // Use nontrivial measured durations and real-looking gaps, so the viewer
+  // cannot pass by treating fixed scene lengths as measured execution.
+  const base = Date.parse('2000-01-01T00:00:00.000Z');
+  const durations = [2000, 1750, 3250, 1500];
+  let position = 0;
+  for (const [i, scene] of manifest.scenes.entries()) {
+    scene.durationMs = durations[i];
+    position += durations[i];
+    scene.observedAt = new Date(base + position).toISOString();
+    position += 250 + i * 125;
+  }
+  manifest.events = syntheticEvents(manifest.scenes);
+  return manifest;
+}
+
+test('execution viewer reveals first case only as the observed exit is reached', () => {
+  const manifest = syntheticViewerManifest();
+  const { get, tick } = runSyntheticViewer(manifest);
+  const progress = () => Number(get('case-progress').value);
+  assert.equal(Number(get('case-progress').max), 4);
+  assert.equal(progress(), 0);
+  assert.equal(get('command').textContent.trim(), manifest.events[0].argv.join(' '));
+  assert.equal(get('running-progress').hidden, false);
+  assert.equal(get('running-progress').hasAttribute('value'), false, 'running progress is indeterminate');
+  assert.equal(get('result-panel').hidden, true);
+  assert.equal(get('detail-panel').hidden, true);
+  assert.equal(get('gate-list').children.length, 0);
+  assert.equal(get('raw-exit').textContent, '');
+  const firstActivity = get('activity-log').textContent;
+  assert.match(firstActivity, /SNT-F001|start|inspect/i);
+  get('play-toggle').fire('click');
+  tick(1000);
+  assert.equal(progress(), 0, 'mid-execution cannot advance completed case count');
+  assert.equal(get('result-panel').hidden, true);
+  assert.equal(get('detail-panel').hidden, true);
+  assert.match(get('execution-elapsed').textContent, /1\.000 s/, 'measured running elapsed');
+  assert.equal(get('activity-log').textContent, firstActivity, 'no invented intermediate activity');
+  tick(1000);
+  assert.equal(progress(), 1);
+  assert.equal(get('result-panel').hidden, false);
+  assert.equal(get('detail-panel').hidden, false);
+  assert.equal(get('running-progress').hidden, true);
+  assert.match(get('execution-elapsed').textContent, /2\.000 s/, 'execution elapsed freezes at observed completion');
+  assert.match(get('status').textContent, /PASS/i);
+  assert.match(get('raw-exit').textContent, /0/);
+  assert.equal(get('gate-list').children.length, 9, 'all reported checks revealed together on exit');
+  assert.notEqual(get('activity-log').textContent, firstActivity, 'actual completion event appended');
+  get('play-toggle').fire('click');
+});
+
+test('execution viewer preserves ordered exits, real case progress and safe rewind through all scenarios', () => {
+  const m = syntheticViewerManifest();
+  const { get, seek } = runSyntheticViewer(m);
+  const actualEnd = m.events.at(-1).elapsedMs;
+  const holdMs = (Number(get('seek').max) * 1000 - actualEnd) / 4;
+  assert.ok(Number.isFinite(holdMs) && holdMs >= 0, 'playback separates any editorial hold from capture time');
+  for (const [i, scene] of m.scenes.entries()) {
+    const start = m.events[2 * i].elapsedMs + holdMs * i;
+    const end = m.events[2 * i + 1].elapsedMs + holdMs * i;
+    const midpoint = Math.floor((end - start) / 2);
+    seek(start + midpoint);
+    assert.ok(get('execution-elapsed').textContent.includes((midpoint / 1000).toFixed(3) + ' s'));
+    assert.equal(Number(get('case-progress').value), i, 'only completed invocations may count');
+    assert.equal(get('command').textContent.trim(), m.events[2 * i].argv.join(' '));
+    assert.equal(get('result-panel').hidden, true);
+    assert.equal(get('detail-panel').hidden, true);
+    assert.equal(get('gate-list').children.length, 0);
+    assert.equal(get('running-progress').hasAttribute('value'), false);
+    seek(end);
+    assert.equal(Number(get('case-progress').value), i + 1);
+    assert.equal(get('result-panel').hidden, false);
+    assert.equal(get('detail-panel').hidden, false);
+    assert.match(get('status').textContent, new RegExp(scene.status, 'i'));
+    assert.match(get('raw-exit').textContent, new RegExp('\\b' + scene.rawExitCode + '\\b'));
+    assert.equal(get('gate-list').children.length, 9);
+    if (i < m.scenes.length - 1) {
+      seek(end + holdMs + 100);
+      assert.equal(Number(get('case-progress').value), i + 1, 'inter-case gap cannot advance case progress');
+    }
+  }
+  assert.equal(get('summary-list').children.filter(x => x.className === 'summary-card').length, 4, 'appendix contains four known results at completion');
+  assert.equal(get('summary-empty').hidden, true);
+  seek(0);
+  assert.equal(Number(get('case-progress').value), 0, 'rewind restores case counter');
+  assert.equal(get('result-panel').hidden, true);
+  assert.equal(get('detail-panel').hidden, true);
+  assert.equal(get('gate-list').children.length, 0);
+  assert.equal(get('raw-exit').textContent, '');
+  assert.equal(get('summary-list').children.filter(x => x.className === 'summary-card').length, 0, 'rewind cannot disclose any unobserved completion');
+  assert.equal(get('summary-empty').hidden, false, 'empty appendix placeholder shown');
+  get('replay').fire('keydown', { key: 'End' });
+  assert.equal(Number(get('case-progress').value), 4);
+  get('replay').fire('keydown', { key: 'Home' });
+  assert.equal(Number(get('case-progress').value), 0);
+});
+
 test('capture has no mock mode, and rejects unknown argument without touching output', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'visual-evidence-test-'));
   try {
@@ -346,9 +640,13 @@ test('renderer CLI fails closed for malformed or unknown evidence and does not w
       '"capture\\u004dode":"SYNTHETIC_TEST_SECRET","captureMode":"actual-fixture-run"');
     assert.notEqual(duplicateMode, candidate);
     assert.notEqual(escapedMode, candidate);
+    const duplicateEvent = candidate.replace('"type":"start"', '"type":"SYNTHETIC_TEST_SECRET","type":"start"');
+    const duplicateElapsed = candidate.replace('"elapsedMs":0', '"elapsedMs":999999,"elapsedMs":0');
+    assert.notEqual(duplicateEvent, candidate);
+    assert.notEqual(duplicateElapsed, candidate);
     for (const malformed of [
       JSON.stringify({ ...syntheticManifest(), rawText: 'SYNTHETIC_TEST_SECRET' }),
-      duplicateMode, escapedMode, '{broken', Buffer.from([0xc3, 0x28])
+      duplicateMode, escapedMode, duplicateEvent, duplicateElapsed, '{broken', Buffer.from([0xc3, 0x28])
     ]) {
       fs.writeFileSync(input, malformed);
       const child = spawnSync(process.execPath, [path.join(__dirname, 'render.js'),
