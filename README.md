@@ -12,6 +12,9 @@ validation, and lessons return here.
 - **Repeatable delivery:** [task contracts](assets/workflows/task-contract.md) and
   [independent verification](assets/workflows/independent-verification.md) separate
   intended outcomes from implementation claims.
+- **Visual evidence:** [spec-bound recordings and replays](assets/workflows/visual-evidence.md)
+  connect human-facing demonstrations with actual verified results. The
+  [Sentinel pilot](projects/sentinel/demo/README.md) demonstrates the first capture workflow.
 - **Bounded agent work:** [orchestration contracts and routing](assets/agent-orchestration/README.md)
   define reusable roles and provider adapters.
 - **Governance:** [risk and data-handling controls](assets/governance/README.md)

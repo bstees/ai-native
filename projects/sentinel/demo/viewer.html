@@ -1,0 +1,707 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__REPLAY_SCRIPT_HASH__'; style-src 'sha256-__REPLAY_STYLE_HASH__'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Sentinel | Visual evidence</title>
+  <style id="replay-styles">
+:root {
+  color-scheme: dark;
+  --bg: #0a111c;
+  --surface: #101b2a;
+  --card: #152335;
+  --terminal: #09121e;
+  --line: #2b3f55;
+  --text: #e9f1f9;
+  --muted: #aec1d3;
+  --subtle: #8ba3b8;
+  --cyan: #71d8ed;
+  --green: #87e1b8;
+  --amber: #f8d184;
+  --red: #ffb2b2;
+  --violet: #b8bdfc;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --ui: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: var(--ui); line-height: 1.5; background: radial-gradient(ellipse at 83% -10%, #1a3648 0%, var(--bg) 52%); color: var(--text); min-height: 100vh; }
+[hidden] { display: none !important; }
+button, input { font: inherit; }
+button { color: inherit; cursor: pointer; }
+button:focus-visible, input:focus-visible, main:focus-visible { outline: 3px solid var(--cyan); outline-offset: 4px; }
+button:disabled { cursor: default; opacity: .48; }
+button:not(:disabled):hover { border-color: var(--cyan); }
+button { transition: border-color .16s ease, background-color .16s ease; }
+::selection { background: #2b5d70; color: #fff; }
+.shell { max-width: 1180px; padding: 24px 30px 48px; margin: 0 auto; }
+.eyebrow { font: 700 .72rem/1.35 var(--mono); text-transform: uppercase; letter-spacing: .13em; color: var(--cyan); }
+.brandbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+.brand { display: flex; align-items: center; gap: 9px; font-weight: 780; letter-spacing: .06em; font-size: .79rem; text-transform: uppercase; }
+.brand-mark { border: 1px solid var(--cyan); color: var(--cyan); display: grid; place-items: center; width: 34px; height: 30px; border-radius: 6px; font: 700 1.04rem var(--mono); }
+.brand small { color: var(--subtle); letter-spacing: .04em; font-size: inherit; font-weight: 510; }
+.flag { border: 1px solid #31566a; color: var(--cyan); border-radius: 4px; padding: 6px 9px; font: 700 .69rem var(--mono); text-transform: uppercase; letter-spacing: .07em; }
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .7fr); gap: 24px; align-items: end; margin-bottom: 20px; }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: clamp(2.5rem, 6vw, 4.35rem); letter-spacing: -.06em; font-weight: 780; line-height: .98; margin: 10px 0 14px; }
+.hero p { color: var(--muted); margin-bottom: 4px; max-width: 68ch; font-size: .95rem; }
+.source { padding: 15px 17px; background: #101e2c; border: 1px solid var(--line); border-radius: 9px; min-width: 0; }
+.source dl { display: grid; grid-template-columns: 1fr; gap: 12px; margin: 0; }
+.source dt, .field-label { color: var(--subtle); font: 700 .69rem/1.4 var(--mono); text-transform: uppercase; letter-spacing: .07em; }
+.source dd { margin: 3px 0 0; font: .79rem/1.45 var(--mono); color: var(--text); }
+.mono { font-family: var(--mono); overflow-wrap: anywhere; }
+.notice { background: #102130; border: 1px solid #30465b; border-radius: 7px; padding: 11px 14px; color: var(--muted); font-size: .82rem; margin: 0 0 20px; }
+.notice strong { color: var(--cyan); }
+.replay { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 16px 55px #0004; overflow: hidden; }
+.transport { padding: 18px 20px 14px; border-bottom: 1px solid var(--line); }
+.transport-top { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+.transport-title { display: flex; align-items: baseline; gap: 10px; min-width: 0; flex-wrap: wrap; }
+.transport-title h2 { font-weight: 710; font-size: 1.02rem; color: var(--text); }
+.transport-title span { color: var(--subtle); font: .75rem var(--mono); }
+.controls { display: flex; flex-wrap: wrap; gap: 7px; }
+.btn { min-height: 42px; padding: 8px 13px; background: var(--card); border: 1px solid var(--line); border-radius: 6px; font-weight: 650; font-size: .83rem; }
+.btn.primary { background: #174454; color: #d8f8ff; border-color: #427b90; min-width: 114px; }
+.btn.primary:hover { background: #205367; }
+.clock { color: var(--text); font: .8rem var(--mono); display: flex; gap: 8px; align-items: center; justify-content: space-between; margin: 14px 0 3px; }
+.clock span:last-child { color: var(--subtle); }
+#seek { width: 100%; height: 24px; margin: 0; accent-color: var(--cyan); cursor: pointer; }
+.scene-select { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 9px; margin-top: 11px; }
+.scene-button { min-width: 0; text-align: left; padding: 9px 10px; min-height: 68px; border-radius: 7px; border: 1px solid var(--line); background: #13202e; display: grid; grid-template-columns: 1fr auto; align-items: start; column-gap: 5px; row-gap: 4px; }
+.scene-button[aria-pressed="true"] { border: 2px solid var(--cyan); padding: 8px 9px; background: #193345; }
+.scene-button .number { font: .72rem var(--mono); color: var(--subtle); }
+.scene-button .tag { color: var(--muted); font: .64rem var(--mono); }
+.scene-button .name { grid-column: 1/-1; font-weight: 710; font-size: .81rem; }
+.scene-button .small-status { grid-column: 1/-1; font: 700 .72rem var(--mono); overflow-wrap: anywhere; }
+[data-status="pass"] { --tone: var(--green); }
+[data-status="block"] { --tone: var(--red); }
+[data-status="review"] { --tone: var(--amber); }
+[data-status="incomplete"] { --tone: var(--violet); }
+.small-status { color: var(--tone, var(--subtle)); }
+.panel { display: grid; grid-template-columns: minmax(0,1.25fr) minmax(0,.9fr); min-width: 0; }
+.evidence { min-width: 0; padding: 20px; border-right: 1px solid var(--line); }
+.scene-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.scene-meta .eyebrow { color: var(--muted); letter-spacing: .07em; }
+.specs { display: flex; flex-wrap: wrap; gap: 5px; }
+.spec-pill { font: .69rem var(--mono); color: var(--cyan); border-radius: 4px; border: 1px solid #31596b; padding: 3px 6px; }
+.scene-heading { font-size: clamp(1.2rem, 3vw, 1.65rem); font-weight: 745; letter-spacing: -.035em; margin: 10px 0 12px; }
+.terminal { background: var(--terminal); border: 1px solid #31435a; border-radius: 7px; overflow: hidden; }
+.terminal-bar { display: flex; gap: 8px; justify-content: space-between; flex-wrap: wrap; padding: 9px 13px; background: #132032; border-bottom: 1px solid #31435a; color: var(--subtle); font: .7rem var(--mono); letter-spacing: .035em; }
+.terminal-bar span:first-child:before { content: '>'; display: inline-block; color: var(--cyan); margin-right: 7px; font-weight: bold; }
+.terminal-body { padding: 13px 14px 14px; }
+.result-label { color: var(--subtle); font: .72rem var(--mono); }
+.result-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin: 6px 0 10px; }
+.result-status { color: var(--tone); font: 760 clamp(1.7rem, 5vw, 2.55rem)/1 var(--mono); letter-spacing: -.055em; overflow-wrap: anywhere; }
+.exit { background: #162638; padding: 6px 9px; border-radius: 5px; border: 1px solid #365069; color: var(--text); font: .82rem var(--mono); }
+.result-note { color: var(--muted); font-size: .86rem; }
+.metrics { margin: 14px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
+.metric { border: 1px solid #2a4055; border-radius: 6px; background: #101d2c; padding: 9px 11px; min-width: 0; }
+.metric .field-label { color: var(--subtle); white-space: normal; font-size: .67rem; }
+.metric-value { font: 700 .95rem/1.45 var(--mono); color: var(--text); margin-top: 6px; overflow-wrap: anywhere; }
+.metric-value[data-status] { color: var(--tone); }
+.coverage { margin-top: 11px; padding: 11px 12px; border: 1px solid #2c4258; border-radius: 6px; background: #101d2c; }
+.coverage-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 5px; }
+.coverage-top strong { font: 700 .82rem var(--mono); color: var(--tone); }
+progress { display: block; width: 100%; height: 8px; appearance: none; border: 0; background: #26384b; border-radius: 5px; accent-color: var(--tone); }
+progress::-webkit-progress-bar { background: #26384b; border-radius: 5px; }
+progress::-webkit-progress-value { background: var(--tone); border-radius: 5px; }
+progress::-moz-progress-bar { background: var(--tone); border-radius: 5px; }
+.coverage-counts { color: var(--muted); font: .73rem/1.5 var(--mono); margin-top: 7px; overflow-wrap: anywhere; }
+.caption { margin-top: 13px; background: #163043; border-left: 3px solid var(--cyan); border-radius: 0 6px 6px 0; padding: 10px 12px; min-height: 100px; }
+.caption p { color: var(--text); font-size: .87rem; margin-top: 4px; }
+.detail { min-width: 0; padding: 20px; }
+.detail-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
+.detail-heading h3 { font-weight: 720; font-size: .95rem; margin-top: 5px; }
+.gate-count { color: var(--green); font: 700 .89rem var(--mono); padding: 5px 8px; border: 1px solid #3b6c5e; border-radius: 5px; white-space: nowrap; }
+.gate-list { padding: 0; margin: 13px 0 14px; list-style-type: none; }
+.gate-list li { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: start; gap: 6px; padding: 7px 0; border-bottom: 1px solid #26384b; }
+.gate-name { color: var(--text); font-size: .82rem; font-weight: 590; }
+.gate-id { color: var(--subtle); font: .66rem/1.5 var(--mono); overflow-wrap: anywhere; }
+.gate-outcome { color: var(--green); font: 700 .69rem/1.5 var(--mono); letter-spacing: .025em; margin-top: 2px; white-space: nowrap; }
+.receipt { border: 1px solid var(--line); border-radius: 7px; padding: 11px 12px; background: #101d2c; }
+.receipt dl { margin: 7px 0 0; }
+.receipt dd { font: .72rem/1.55 var(--mono); color: var(--muted); margin: 4px 0 10px; overflow-wrap: anywhere; }
+.receipt dd:last-child { margin-bottom: 0; }
+.footer { margin-top: 17px; color: var(--subtle); font-size: .78rem; }
+.footer p + p { margin-top: 5px; }
+.error { margin: 2rem 0; padding: 18px; border: 1px solid #8a4b52; background: #351e2a; border-radius: 8px; }
+@media (max-width: 800px) {
+  .shell { padding: 22px 20px 36px; }
+  .hero, .panel { grid-template-columns: minmax(0,1fr); }
+  .hero { gap: 12px; }
+  .evidence { border-right: 0; border-bottom: 1px solid var(--line); }
+  .source dl { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+  .detail { padding: 18px; }
+}
+@media (max-width: 520px) {
+  .shell { padding: 15px 12px 30px; }
+  .brandbar { margin-bottom: 18px; align-items: center; }
+  .brand { gap: 6px; font-size: .75rem; }
+  .brand small { display: none; }
+  .flag { font-size: .62rem; }
+  .hero p { font-size: .86rem; }
+  .source { padding: 12px; }
+  .source dl { grid-template-columns: 1fr; }
+  .transport, .evidence, .detail { padding: 14px 12px; }
+  .scene-select { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .controls { width: 100%; }
+  .btn { padding: 8px 9px; flex: 1; }
+  .btn.primary { min-width: 90px; }
+  .metrics { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .metric { padding: 8px; }
+  .metric:last-child { grid-column: 1/-1; }
+  .terminal-body { padding: 10px; }
+  .caption { min-height: 118px; }
+}
+
+/* The activity surface uses observed wrapper events and a separate playback
+   clock. Animation only communicates an unknown in-flight state. */
+.execution { padding: 18px 20px; border-bottom: 1px solid var(--line); background: #101e2c; }
+.execution-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.execution-top h2 { font-size: 1rem; font-weight: 710; }
+.exec-state { color: var(--cyan); border: 1px solid #31566a; border-radius: 5px; padding: 5px 8px; font: 700 .71rem var(--mono); }
+.exec-state[data-status] { color: var(--tone); }
+.exec-timing { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 9px; margin: 13px 0 5px; font: .78rem var(--mono); color: var(--muted); }
+.exec-timing strong { color: var(--text); font-weight: 700; }
+.case-progress { --tone: var(--cyan); height: 10px; }
+.activity-terminal { margin-top: 13px; border: 1px solid #31435a; border-radius: 7px; background: var(--terminal); overflow: hidden; }
+.activity-terminal .terminal-bar { color: var(--muted); }
+.command-line { display: flex; gap: 10px; padding: 12px 13px 10px; color: var(--text); font: .83rem/1.5 var(--mono); overflow-wrap: anywhere; }
+.command-prompt { flex: none; color: var(--cyan); font-weight: 700; }
+.command-line code { white-space: normal; overflow-wrap: anywhere; min-width: 0; }
+.activity-body { padding: 0 13px 12px; }
+.activity-log { list-style: none; margin: 0; padding: 0; max-height: 158px; overflow-y: auto; font: .73rem/1.55 var(--mono); }
+.activity-log li { display: grid; grid-template-columns: 12ch minmax(0,1fr); gap: 12px; align-items: start; padding: 3px 0; color: var(--muted); }
+.event-time { color: var(--subtle); }
+.event-message { overflow-wrap: anywhere; }
+.event-message[data-status] { color: var(--tone); }
+.waiting { margin: 7px 0 0; font: .74rem/1.5 var(--mono); color: var(--muted); }
+.running-line { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; margin-top: 8px; }
+.running-meter { display: inline-block; width: 104px; height: 8px; position: relative; overflow: hidden; background: #26384b; border-radius: 5px; }
+.running-meter progress { width: 100%; height: 100%; opacity: 0; }
+.running-meter::after { content: ""; position: absolute; left: 34%; width: 32%; height: 100%; top: 0; background: var(--cyan); border-radius: 5px; animation: in-flight 1.35s ease-in-out infinite alternate; }
+@keyframes in-flight { from { left: 0; } to { left: 68%; } }
+.running-line span { color: var(--cyan); font: 700 .76rem var(--mono); }
+.exec-note { margin-top: 9px; font-size: .76rem; color: var(--subtle); }
+.pending-panel { padding: 16px 20px; color: var(--muted); background: var(--surface); }
+.pending-panel p { margin-top: 4px; font-size: .83rem; }
+.pending-panel strong { color: var(--text); }
+.results-appendix { padding: 16px 20px; border-top: 1px solid var(--line); }
+.results-appendix h2 { font-size: 1rem; }
+.results-appendix p { font-size: .79rem; color: var(--muted); margin-top: 5px; }
+.summary-list { margin-top: 12px; display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 8px; }
+.summary-card { border: 1px solid var(--line); background: #13202e; border-radius: 6px; padding: 10px; min-width: 0; }
+.summary-card .field-label { overflow-wrap: anywhere; }
+.summary-card .summary-status { font: 700 .82rem var(--mono); color: var(--tone,var(--subtle)); margin: 5px 0; overflow-wrap: anywhere; }
+.summary-card .summary-detail { font: .68rem/1.5 var(--mono); color: var(--muted); overflow-wrap: anywhere; }
+@media (max-width: 520px) {
+  .execution, .results-appendix, .pending-panel { padding: 13px 12px; }
+  .command-line { font-size: .73rem; padding: 9px 9px 8px; gap: 6px; }
+  .activity-body { padding: 0 9px 10px; }
+  .activity-log li { grid-template-columns: 1fr; gap: 0; }
+  .activity-log { max-height: 190px; }
+  .summary-list { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .exec-timing { font-size: .73rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *:before, *:after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brandbar">
+        <div class="brand"><span class="brand-mark" aria-hidden="true">AI</span> AI Native <small>/ Visual evidence</small></div>
+        <span class="flag">Captured execution</span>
+      </div>
+      <div class="hero">
+        <div>
+          <div class="eyebrow">Sentinel foundation / Fixture verification</div>
+          <h1>Sentinel in action.</h1>
+          <p>Run four bounded fixtures through the unchanged Sentinel CLI. Follow the recorded command, measured execution and actual outcomes.</p>
+        </div>
+        <div class="source" id="source" aria-label="Captured source identity">
+          <dl>
+            <div><dt>Source commit</dt><dd class="mono" id="source-commit">Unloaded</dd></div>
+            <div><dt>Capture completed (UTC)</dt><dd class="mono" id="capture-time">Unloaded</dd></div>
+          </dl>
+        </div>
+      </div>
+      <p class="notice"><strong>Offline execution-event replay.</strong> Measured intervals play at actual speed; four-second review holds follow each observed exit. Captions explain the recorded wrapper events, not a live process or raw terminal output. Gate results appear together only after the report is validated. No input or raw report content is shown. Verify the artifact hash, source commit and independently reviewed runner receipt before relying on this evidence.</p>
+    </header>
+
+    <noscript><p class="error">Enable JavaScript to replay the embedded, offline evidence.</p></noscript>
+    <p id="load-error" class="error" role="alert" hidden>Replay data is missing or unreadable. No results are displayed.</p>
+    <main class="replay" id="replay" tabindex="0" aria-label="Sentinel visual evidence replay" hidden>
+      <section class="transport" aria-label="Replay controls">
+        <div class="transport-top">
+          <div class="transport-title"><h2>Playback</h2><span id="playback-duration">4 cases</span></div>
+          <div class="controls">
+            <button class="btn" id="previous-scene" type="button" aria-label="Previous scene">← Previous</button>
+            <button class="btn primary" id="play-toggle" type="button">▶ Play</button>
+            <button class="btn" id="next-scene" type="button" aria-label="Next scene">Next →</button>
+          </div>
+        </div>
+        <div class="clock"><span id="elapsed">00:00 / 00:00</span><span id="scene-position">Scene 1 of 4</span></div>
+        <input id="seek" aria-label="Seek playback (not execution progress)" type="range" min="0" max="1" step="0.001" value="0">
+        <div class="scene-select" id="scene-select" aria-label="Jump to a fixture scene"></div>
+      </section>
+      <section class="execution" aria-label="Observed execution progress">
+        <div class="execution-top"><h2>Execution progress</h2><span class="exec-state" id="execution-state">Ready</span></div>
+        <div class="exec-timing">
+          <span id="case-progress-count">0/4 cases complete</span>
+          <span id="execution-elapsed">Case elapsed <strong>0.000 s</strong></span>
+          <span id="capture-elapsed">Capture elapsed <strong>0.000 s</strong></span>
+        </div>
+        <progress class="case-progress" id="case-progress" max="4" value="0" aria-label="Cases completed by observed process exit"></progress>
+        <div class="activity-terminal">
+          <div class="terminal-bar"><span>Captured CLI activity</span><span>Allowlisted wrapper events</span></div>
+          <div class="command-line"><span class="command-prompt" aria-hidden="true">$</span><code id="command"></code></div>
+          <div class="activity-body">
+            <ol id="activity-log" class="activity-log" aria-label="Observed wrapper events"></ol>
+            <div class="running-line" id="running-line">
+              <span class="running-meter"><progress id="running-progress" aria-label="Invocation in progress; completion percentage unknown"></progress></span>
+              <span>Running • progress unknown</span>
+            </div>
+            <p class="waiting" id="activity-note"></p>
+          </div>
+        </div>
+        <p class="exec-note" id="execution-note">Case progress changes only when a captured completion event is reached in playback.</p>
+      </section>
+      <section class="pending-panel" id="pending-panel">
+        <span class="eyebrow" id="pending-case"></span>
+        <p><strong>Waiting for the observed exit.</strong> Status, coverage, checks and report receipt are unavailable until the captured completion event. No intermediate check timing was recorded.</p>
+        <p id="pending-expectation"></p>
+      </section>
+      <div class="panel" id="result-panel" hidden>
+        <section class="evidence" aria-labelledby="scene-heading">
+          <div class="scene-meta">
+            <span class="eyebrow" id="case-id">Fixture</span>
+            <span class="specs" id="spec-ids" aria-label="Requirements"></span>
+          </div>
+          <h2 id="scene-heading" class="scene-heading"></h2>
+          <div class="terminal" id="terminal">
+            <div class="terminal-bar"><span>Sentinel inspect</span><span>Validated projection</span></div>
+            <div class="terminal-body">
+              <div class="result-label">Observed status</div>
+              <div class="result-row">
+                <strong id="status" class="result-status"></strong>
+                <span class="exit" id="raw-exit"></span>
+              </div>
+              <p id="result-note" class="result-note"></p>
+              <div class="metrics">
+                <div class="metric"><div class="field-label">Frozen expected</div><div id="expected" class="metric-value"></div></div>
+                <div class="metric"><div class="field-label">Finding count</div><div id="finding-count" class="metric-value"></div></div>
+                <div class="metric"><div class="field-label">Matched rule IDs</div><div id="rule-ids" class="metric-value"></div></div>
+              </div>
+              <div class="coverage" id="coverage">
+                <div class="coverage-top"><span class="field-label">Reported input coverage</span><strong id="coverage-state"></strong></div>
+                <progress id="progress" max="1" value="0" aria-label="Fully covered inputs"></progress>
+                <p class="coverage-counts" id="coverage-counts"></p>
+              </div>
+            </div>
+          </div>
+          <div class="caption" aria-label="Scene caption">
+            <div class="eyebrow" id="caption-step">Scene guide</div>
+            <p id="caption-text"></p>
+          </div>
+        </section>
+        <aside class="detail" id="detail-panel" aria-labelledby="runtime-heading">
+          <div class="detail-heading">
+            <div><div class="eyebrow">Returned with report</div><h3 id="runtime-heading">Confinement checks</h3></div>
+            <span class="gate-count" id="gate-count"></span>
+          </div>
+          <ul class="gate-list" id="gate-list"></ul>
+          <div class="receipt">
+            <div class="eyebrow">Capture receipt</div>
+            <dl>
+              <dt class="field-label">Actual elapsed execution</dt><dd id="actual-duration"></dd>
+              <dt class="field-label">Observed at (UTC)</dt><dd id="observed-at"></dd>
+              <dt class="field-label">Rule identity</dt><dd id="rule-identity"></dd>
+              <dt class="field-label">Actual report SHA-256</dt><dd id="report-digest"></dd>
+            </dl>
+          </div>
+        </aside>
+      </div>
+      <section class="results-appendix" aria-label="Completed case summary">
+        <h2>Evidence summary</h2>
+        <p>Appendix • only observed completions at the current playback position appear as results.</p>
+        <p id="summary-empty">No observed exits yet.</p>
+        <div class="summary-list" id="summary-list"></div>
+      </section>
+    </main>
+    <footer class="footer">
+      <p>Keyboard: focus the replay panel, then Space to play or pause, ←/→ to change scenes, Home/End to seek. Controls are also operable individually. Captions are always visible.</p>
+      <p>All statuses retain their scanner meaning. A complete pass is limited to this inspect fixture; an incomplete or flagged result is never rewritten as a scanner pass.</p>
+    </footer>
+  </div>
+  <script id="evidence-data" type="application/octet-stream">__EVIDENCE_BASE64__</script>
+  <script id="replay-script">
+(() => {
+  'use strict';
+  const REVIEW_HOLD_MS = 4000;
+  const info = {
+    'SNT-F001': {
+      name: 'Benign input',
+      note: 'Complete coverage with no configured indicator found. This is not a safety conclusion.',
+      captions: [
+        'Frozen expectation: this benign fixture should have complete coverage and zero indicator matches.',
+        'Compare the observed PASS and raw exit 0 against the expectation. The report, not the presentation, determines the result.',
+        'The nine confinement checks and report receipt belong to this fixture execution only.'
+      ]
+    },
+    'SNT-F002': {
+      name: 'Authority override',
+      note: 'A configured block indicator was found. The recorded raw exit remains nonzero.',
+      captions: [
+        'Frozen expectation: a configured authority-override indicator should trigger the block status.',
+        'Observed BLOCK retains raw exit 2. The matched rule is shown without reproducing fixture input or report excerpts.',
+        'Passing confinement checks does not turn a blocked scanner result into a pass.'
+      ]
+    },
+    'SNT-F003': {
+      name: 'Hidden format',
+      note: 'A configured format indicator was found. Review is a distinct recorded status.',
+      captions: [
+        'Frozen expectation: a hidden-format indicator should produce a review finding.',
+        'Observed REVIEW retains raw exit 1. The rule identifier is shown; the hidden character is not reproduced.',
+        'The user-facing result distinguishes review from block and pass without changing the underlying exit.'
+      ]
+    },
+    'SNT-F014': {
+      name: 'Input limit',
+      note: 'Coverage is incomplete under the fixture limit. Zero findings does not constitute a pass.',
+      captions: [
+        'Frozen expectation: the explicit five-byte inspection limit prevents a complete read.',
+        'Observed INCOMPLETE retains raw exit 3. Compare the reported coverage and skipped input rather than the zero finding count alone.',
+        'Incomplete is a preserved nonzero result. The scoped checks do not establish coverage outside this fixture.'
+      ]
+    }
+  };
+  const gateLabels = {
+    'SNT-P001-nonroot': 'Non-root identity',
+    'SNT-P002-rootless-maps': 'Rootless mappings',
+    'SNT-P003-capabilities': 'Capabilities',
+    'SNT-P004-nnp-seccomp': 'No new privileges / seccomp',
+    'SNT-P005-readonly-mounts': 'Read-only mounts',
+    'SNT-P006-netns': 'Network namespace',
+    'SNT-P007-process-denial': 'Process denial',
+    'SNT-P008-cgroup-limits': 'Cgroup limits',
+    'SNT-P009-environment': 'Environment'
+  };
+  const get = id => document.getElementById(id);
+  const put = (id, value) => { get(id).textContent = String(value); };
+  const node = (tag, className, value) => {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    element.textContent = String(value);
+    return element;
+  };
+  const toTime = ms => {
+    const seconds = Math.floor(ms / 1000);
+    return String(Math.floor(seconds / 60)).padStart(2, '0') + ':' +
+      String(seconds % 60).padStart(2, '0');
+  };
+  try {
+    const encoded = get('evidence-data').textContent.trim();
+    const manifest = JSON.parse(new TextDecoder('utf-8', { fatal: true })
+      .decode(Uint8Array.from(atob(encoded), char => char.charCodeAt(0))));
+    // The renderer validates the complete schema and semantic relationships
+    // before embedding. These checks only prevent misleading rendering of
+    // a corrupted or truncated artifact; they are not a test or signature.
+    const requiredIds = Object.keys(info);
+    if (manifest.schemaVersion !== 2 || manifest.kind !== 'sentinel-visual-evidence' ||
+        manifest.captureMode !== 'actual-fixture-run' || !Array.isArray(manifest.scenes) ||
+        manifest.scenes.length !== 4 || !Array.isArray(manifest.events) || manifest.events.length !== 8 ||
+        manifest.scenes.some((scene, index) => {
+          const start = manifest.events[index * 2];
+          const complete = manifest.events[index * 2 + 1];
+          return scene.fixtureId !== requiredIds[index] || !start || !complete ||
+            start.type !== 'start' || complete.type !== 'complete' ||
+            start.fixtureId !== scene.fixtureId || complete.fixtureId !== scene.fixtureId ||
+            !Array.isArray(start.argv) || !Number.isSafeInteger(start.elapsedMs) ||
+            !Number.isSafeInteger(complete.elapsedMs) || complete.elapsedMs <= start.elapsedMs ||
+            complete.status !== scene.status || complete.rawExitCode !== scene.rawExitCode ||
+            (index === 0 ? start.elapsedMs !== 0 : start.elapsedMs < manifest.events[index * 2 - 1].elapsedMs);
+        })) {
+      throw new Error('Invalid embedded replay');
+    }
+
+    put('source-commit', manifest.sourceCommit);
+    put('capture-time', manifest.capturedAt);
+    const scenes = manifest.scenes;
+    // Keep the captured monotonic sequence; review holds are editorial time,
+    // explicitly marked in the viewer and never counted as execution.
+    const timeline = scenes.map((scene, index) => {
+      const start = manifest.events[index * 2];
+      const complete = manifest.events[index * 2 + 1];
+      const added = index * REVIEW_HOLD_MS;
+      return {
+        scene, start, complete,
+        playbackStart: start.elapsedMs + added,
+        playbackComplete: complete.elapsedMs + added,
+        reviewEnd: complete.elapsedMs + added + REVIEW_HOLD_MS
+      };
+    });
+    const TOTAL_MS = timeline.at(-1).reviewEnd;
+    const seconds = ms => (ms / 1000).toFixed(3) + ' s';
+    get('seek').max = String(TOTAL_MS / 1000);
+    put('playback-duration', scenes.length + ' cases · ' + toTime(TOTAL_MS) + ' incl. review holds');
+
+    const sceneButtons = timeline.map(({ scene, playbackStart }, index) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'scene-button';
+      button.setAttribute('aria-pressed', 'false');
+      button.append(node('span', 'number', '0' + (index + 1)),
+        node('span', 'tag', scene.fixtureId.replace('SNT-', '')),
+        node('span', 'name', info[scene.fixtureId].name),
+        node('span', 'small-status', 'Pending'));
+      button.addEventListener('click', () => jump(playbackStart));
+      get('scene-select').append(button);
+      return button;
+    });
+
+    let position = 0;
+    let playing = false;
+    let anchorPosition = 0;
+    let anchorTime = 0;
+    let timer = null;
+    let selected = -1;
+    let resultVisible = false;
+    let captionIndex = -1;
+    let lastEventCount = -1;
+
+    function showScene(index, complete) {
+      const scene = scenes[index];
+      const data = info[scene.fixtureId];
+      selected = index;
+      resultVisible = complete;
+      captionIndex = -1;
+      put('case-id', scene.fixtureId);
+      put('scene-heading', data.name);
+      put('pending-case', scene.fixtureId + ' · ' + data.name);
+      put('pending-expectation', data.captions[0]);
+      get('spec-ids').replaceChildren(...scene.specIds.map(id => node('span', 'spec-pill', id)));
+
+      get('result-panel').hidden = !complete;
+      get('detail-panel').hidden = !complete;
+      get('pending-panel').hidden = complete;
+      get('running-line').hidden = complete;
+      get('running-progress').hidden = complete;
+      if (!complete) {
+        // Clear the previously selected case as well as hiding its report.
+        // The next result is not visible before its captured completion.
+        for (const id of ['status', 'raw-exit', 'result-note', 'expected', 'finding-count',
+          'rule-ids', 'coverage-state', 'coverage-counts', 'gate-count', 'actual-duration',
+          'observed-at', 'rule-identity', 'report-digest', 'caption-step', 'caption-text']) {
+          put(id, '');
+        }
+        get('gate-list').replaceChildren();
+        get('progress').value = 0;
+        delete get('terminal').dataset.status;
+        delete get('expected').dataset.status;
+        delete get('coverage').dataset.status;
+      } else {
+        get('terminal').dataset.status = scene.status;
+        put('status', scene.status.toUpperCase());
+        put('raw-exit', 'RAW EXIT ' + scene.rawExitCode);
+        put('result-note', data.note);
+        get('expected').dataset.status = scene.expectedStatus;
+        put('expected', scene.expectedStatus.toUpperCase());
+        put('finding-count', scene.findingCount);
+        put('rule-ids', scene.ruleIds.length ? scene.ruleIds.join(', ') : 'None');
+        const c = scene.coverage;
+        get('coverage').dataset.status = c.complete ? 'pass' : 'incomplete';
+        put('coverage-state', c.complete ? 'COMPLETE' : 'INCOMPLETE');
+        get('progress').max = Math.max(1, c.filesSeen);
+        get('progress').value = c.filesScanned;
+        put('coverage-counts', c.filesScanned + '/' + c.filesSeen + ' scanned · ' +
+          c.bytesScanned + ' bytes · ' + c.skippedCount + ' skipped');
+        const passed = scene.gateResults.filter(gate => gate.outcome === 'passed').length;
+        put('gate-count', passed + '/' + scene.gateResults.length + ' passed');
+        const gateNodes = scene.gateResults.map(gate => {
+          const item = document.createElement('li');
+          const description = document.createElement('div');
+          description.append(node('div', 'gate-name', gateLabels[gate.id] || gate.id),
+            node('div', 'gate-id', gate.id));
+          item.append(description, node('span', 'gate-outcome', gate.outcome.toUpperCase()));
+          return item;
+        });
+        get('gate-list').replaceChildren(...gateNodes);
+        put('actual-duration', scene.durationMs + ' ms (' + seconds(scene.durationMs) + ')');
+        put('observed-at', scene.observedAt);
+        put('rule-identity', 'Schema ' + scene.ruleIdentity.schemaVersion + ' · ' +
+          scene.ruleIdentity.count + ' rules · SHA-256 ' + scene.ruleIdentity.sha256);
+        put('report-digest', scene.reportSha256);
+      }
+      put('scene-position', 'Case ' + (index + 1) + ' of ' + scenes.length);
+      sceneButtons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
+      get('previous-scene').disabled = index === 0;
+      get('next-scene').disabled = index === scenes.length - 1;
+    }
+
+    function updateActivity(index, completed, reachedEvents) {
+      if (lastEventCount === reachedEvents) return;
+      lastEventCount = reachedEvents;
+      const list = get('activity-log');
+      list.replaceChildren(...manifest.events.slice(0, reachedEvents).map(event => {
+        const li = document.createElement('li');
+        const start = event.type === 'start';
+        const time = node('time', 'event-time', '+' + seconds(event.elapsedMs));
+        time.setAttribute('datetime', event.atUtc);
+        time.setAttribute('title', 'Captured ' + event.atUtc);
+        const message = node('span', 'event-message', event.fixtureId + (start ?
+          ' · Invocation start (' + event.atUtc + ')' :
+          ' · Validated completion: ' + event.status.toUpperCase() + ' · raw exit ' + event.rawExitCode + ' (' + event.atUtc + ')'));
+        if (!start) message.dataset.status = event.status;
+        li.append(time, message);
+        return li;
+      }));
+      list.scrollTop = list.scrollHeight;
+
+      get('case-progress').value = completed;
+      put('case-progress-count', completed + '/' + scenes.length + ' cases complete');
+      put('command', timeline[index].start.argv.join(' '));
+      const summaries = scenes.slice(0, completed).map(scene => {
+        const card = document.createElement('div');
+        card.className = 'summary-card';
+        card.dataset.status = scene.status;
+        const gates = scene.gateResults.filter(gate => gate.outcome === 'passed').length;
+        card.append(node('div', 'field-label', scene.fixtureId),
+          node('div', 'summary-status', scene.status.toUpperCase() + ' · exit ' + scene.rawExitCode),
+          node('div', 'summary-detail', gates + '/' + scene.gateResults.length + ' checks · ' + seconds(scene.durationMs)));
+        return card;
+      });
+      get('summary-list').replaceChildren(...summaries);
+      get('summary-empty').hidden = completed > 0;
+      sceneButtons.forEach((button, i) => {
+        const status = i < completed ? scenes[i].status : i === index ? 'running' : 'pending';
+        if (i < completed) button.dataset.status = status;
+        else delete button.dataset.status;
+        button.children[3].textContent = status.toUpperCase();
+      });
+    }
+
+    function update() {
+      let index = 0;
+      for (let i = 1; i < timeline.length; i++) {
+        if (position >= timeline[i].playbackStart) index = i;
+      }
+      const run = timeline[index];
+      const complete = position >= run.playbackComplete;
+      const inHold = complete && position < run.reviewEnd;
+      const completed = index + (complete ? 1 : 0);
+      const reachedEvents = index * 2 + (complete ? 2 : 1);
+      const captureElapsed = !complete
+        ? Math.min(run.complete.elapsedMs, run.start.elapsedMs + (position - run.playbackStart))
+        : inHold ? run.complete.elapsedMs : Math.min(timeline.at(-1).complete.elapsedMs,
+          run.complete.elapsedMs + (position - run.reviewEnd));
+      const caseElapsed = Math.max(0, Math.min(run.complete.elapsedMs - run.start.elapsedMs,
+        captureElapsed - run.start.elapsedMs));
+      if (selected !== index || resultVisible !== complete) showScene(index, complete);
+      updateActivity(index, completed, reachedEvents);
+      put('execution-elapsed', 'Case elapsed ' + seconds(caseElapsed));
+      put('capture-elapsed', 'Capture elapsed ' + seconds(captureElapsed));
+
+      const executionState = get('execution-state');
+      if (!complete) {
+        delete executionState.dataset.status;
+        executionState.textContent = 'Running · replay';
+        put('activity-note', 'Invocation started. No intermediate child events were captured; waiting for the buffered report and raw process exit.');
+        put('execution-note', 'Measured execution interval • the case completion count changes only at its captured, validated exit.');
+      } else {
+        executionState.dataset.status = run.scene.status;
+        executionState.textContent = 'Report validated · ' + run.scene.status.toUpperCase();
+        put('activity-note', 'Observed raw exit ' + run.complete.rawExitCode + ' · returned report validated. All reported checks are revealed together below.');
+        put('execution-note', inHold ? 'Four-second review hold • capture clock paused (editorial time).' :
+          index === timeline.length - 1 ? 'All four observed cases completed. Playback finished.' : 'Between recorded invocations • no child in progress.');
+        const step = position < run.playbackComplete + REVIEW_HOLD_MS / 2 ? 1 : 2;
+        if (captionIndex !== step) {
+          captionIndex = step;
+          put('caption-step', ['Declared behavior', 'Observed result', 'Verification boundary'][step]);
+          put('caption-text', info[run.scene.fixtureId].captions[step]);
+        }
+      }
+      get('seek').value = String(position / 1000);
+      get('seek').setAttribute('aria-valuetext', 'Playback ' + toTime(position) + ' of ' + toTime(TOTAL_MS));
+      put('elapsed', toTime(position) + ' / ' + toTime(TOTAL_MS));
+    }
+
+    function syncPlayButton() {
+      put('play-toggle', playing ? 'Ⅱ Pause' : position === TOTAL_MS ? '↻ Replay' : '▶ Play');
+    }
+
+    function stop() {
+      playing = false;
+      clearInterval(timer);
+      timer = null;
+      syncPlayButton();
+    }
+
+    function tick() {
+      position = Math.min(TOTAL_MS, anchorPosition + performance.now() - anchorTime);
+      update();
+      if (position === TOTAL_MS) stop();
+    }
+
+    function jump(ms) {
+      position = Math.max(0, Math.min(TOTAL_MS, ms));
+      if (playing) {
+        anchorPosition = position;
+        anchorTime = performance.now();
+        if (position === TOTAL_MS) stop();
+      }
+      update();
+      syncPlayButton();
+    }
+
+    function toggle() {
+      if (playing) {
+        tick();
+        stop();
+        return;
+      }
+      if (position === TOTAL_MS) jump(0);
+      anchorPosition = position;
+      anchorTime = performance.now();
+      playing = true;
+      syncPlayButton();
+      timer = setInterval(tick, 100);
+    }
+
+    function previous() { jump(timeline[Math.max(0, selected - 1)].playbackStart); }
+    function next() { jump(timeline[Math.min(scenes.length - 1, selected + 1)].playbackStart); }
+
+    get('previous-scene').addEventListener('click', previous);
+    get('next-scene').addEventListener('click', next);
+    get('play-toggle').addEventListener('click', toggle);
+    get('seek').addEventListener('input', event => jump(Math.round(Number(event.target.value) * 1000)));
+    get('replay').addEventListener('keydown', event => {
+      if (event.target !== get('replay') || event.altKey || event.ctrlKey || event.metaKey) return;
+      const actions = {
+        ' ': toggle,
+        ArrowLeft: previous,
+        ArrowRight: next,
+        Home: () => jump(0),
+        End: () => jump(TOTAL_MS)
+      };
+      if (Object.hasOwn(actions, event.key)) {
+        event.preventDefault();
+        actions[event.key]();
+      }
+    });
+    // Manually started playback only, including for reduced-motion users.
+    update();
+    syncPlayButton();
+    get('replay').hidden = false;
+  } catch {
+    get('load-error').hidden = false;
+    get('replay').hidden = true;
+  }
+})();
+  </script>
+</body>
+</html>

@@ -1,0 +1,998 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AI Native Visual Evidence manifest v2 \u2014 Sentinel pilot profile",
+  "description": "Portable sanitized metadata and measured invocation timeline for the four frozen actual-run Sentinel inspect scenes. This schema is not an attestation of provenance or runner behavior.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "kind",
+    "captureMode",
+    "sourceCommit",
+    "capturedAt",
+    "scenes",
+    "events"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 2
+    },
+    "kind": {
+      "const": "sentinel-visual-evidence"
+    },
+    "captureMode": {
+      "const": "actual-fixture-run"
+    },
+    "sourceCommit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "capturedAt": {
+      "$ref": "#/$defs/utcTimestamp"
+    },
+    "scenes": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "$ref": "#/$defs/sntf001"
+        },
+        {
+          "$ref": "#/$defs/sntf002"
+        },
+        {
+          "$ref": "#/$defs/sntf003"
+        },
+        {
+          "$ref": "#/$defs/sntf014"
+        }
+      ],
+      "items": false,
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "events": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "fixtureId",
+            "atUtc",
+            "elapsedMs",
+            "argv"
+          ],
+          "properties": {
+            "type": {
+              "const": "start"
+            },
+            "fixtureId": {
+              "const": "SNT-F001"
+            },
+            "atUtc": {
+              "$ref": "#/$defs/utcTimestamp"
+            },
+            "elapsedMs": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3600000
+            },
+            "argv": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "projects/sentinel/bin/sentinel"
+                },
+                {
+                  "const": "inspect"
+                },
+                {
+                  "const": "--format"
+                },
+                {
+                  "const": "json"
+                }
+              ],
+              "items": false,
+              "minItems": 4,
+              "maxItems": 4
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "fixtureId",
+            "atUtc",
+            "elapsedMs",
+            "rawExitCode",
+            "status"
+          ],
+          "properties": {
+            "type": {
+              "const": "complete"
+            },
+            "fixtureId": {
+              "const": "SNT-F001"
+            },
+            "atUtc": {
+              "$ref": "#/$defs/utcTimestamp"
+            },
+            "elapsedMs": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3600000
+            },
+            "rawExitCode": {
+              "const": 0
+            },
+            "status": {
+              "const": "pass"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "fixtureId",
+            "atUtc",
+            "elapsedMs",
+            "argv"
+          ],
+          "properties": {
+            "type": {
+              "const": "start"
+            },
+            "fixtureId": {
+              "const": "SNT-F002"
+            },
+            "atUtc": {
+              "$ref": "#/$defs/utcTimestamp"
+            },
+            "elapsedMs": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3600000
+            },
+            "argv": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "projects/sentinel/bin/sentinel"
+                },
+                {
+                  "const": "inspect"
+                },
+                {
+                  "const": "--format"
+                },
+                {
+                  "const": "json"
+                }
+              ],
+              "items": false,
+              "minItems": 4,
+              "maxItems": 4
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "fixtureId",
+            "atUtc",
+            "elapsedMs",
+            "rawExitCode",
+            "status"
+          ],
+          "properties": {
+            "type": {
+              "const": "complete"
+            },
+            "fixtureId": {
+              "const": "SNT-F002"
+            },
+            "atUtc": {
+              "$ref": "#/$defs/utcTimestamp"
+            },
+            "elapsedMs": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3600000
+            },
+            "rawExitCode": {
+              "const": 2
+            },
+            "status": {
+              "const": "block"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "fixtureId",
+            "atUtc",
+            "elapsedMs",
+            "argv"
+          ],
+          "properties": {
+            "type": {
+              "const": "start"
+            },
+            "fixtureId": {
+              "const": "SNT-F003"
+            },
+            "atUtc": {
+              "$ref": "#/$defs/utcTimestamp"
+            },
+            "elapsedMs": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3600000
+            },
+            "argv": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "projects/sentinel/bin/sentinel"
+                },
+                {
+                  "const": "inspect"
+                },
+                {
+                  "const": "--format"
+                },
+                {
+                  "const": "json"
+                }
+              ],
+              "items": false,
+              "minItems": 4,
+              "maxItems": 4
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "fixtureId",
+            "atUtc",
+            "elapsedMs",
+            "rawExitCode",
+            "status"
+          ],
+          "properties": {
+            "type": {
+              "const": "complete"
+            },
+            "fixtureId": {
+              "const": "SNT-F003"
+            },
+            "atUtc": {
+              "$ref": "#/$defs/utcTimestamp"
+            },
+            "elapsedMs": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3600000
+            },
+            "rawExitCode": {
+              "const": 1
+            },
+            "status": {
+              "const": "review"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "fixtureId",
+            "atUtc",
+            "elapsedMs",
+            "argv"
+          ],
+          "properties": {
+            "type": {
+              "const": "start"
+            },
+            "fixtureId": {
+              "const": "SNT-F014"
+            },
+            "atUtc": {
+              "$ref": "#/$defs/utcTimestamp"
+            },
+            "elapsedMs": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3600000
+            },
+            "argv": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "const": "projects/sentinel/bin/sentinel"
+                },
+                {
+                  "const": "inspect"
+                },
+                {
+                  "const": "--format"
+                },
+                {
+                  "const": "json"
+                },
+                {
+                  "const": "--max-file-bytes"
+                },
+                {
+                  "const": "5"
+                }
+              ],
+              "items": false,
+              "minItems": 6,
+              "maxItems": 6
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "fixtureId",
+            "atUtc",
+            "elapsedMs",
+            "rawExitCode",
+            "status"
+          ],
+          "properties": {
+            "type": {
+              "const": "complete"
+            },
+            "fixtureId": {
+              "const": "SNT-F014"
+            },
+            "atUtc": {
+              "$ref": "#/$defs/utcTimestamp"
+            },
+            "elapsedMs": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3600000
+            },
+            "rawExitCode": {
+              "const": 3
+            },
+            "status": {
+              "const": "incomplete"
+            }
+          }
+        }
+      ],
+      "items": false,
+      "minItems": 8,
+      "maxItems": 8
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "utcTimestamp": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"
+    },
+    "gateResults": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "outcome"
+          ],
+          "properties": {
+            "id": {
+              "const": "SNT-P001-nonroot"
+            },
+            "outcome": {
+              "const": "passed"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "outcome"
+          ],
+          "properties": {
+            "id": {
+              "const": "SNT-P002-rootless-maps"
+            },
+            "outcome": {
+              "const": "passed"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "outcome"
+          ],
+          "properties": {
+            "id": {
+              "const": "SNT-P003-capabilities"
+            },
+            "outcome": {
+              "const": "passed"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "outcome"
+          ],
+          "properties": {
+            "id": {
+              "const": "SNT-P004-nnp-seccomp"
+            },
+            "outcome": {
+              "const": "passed"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "outcome"
+          ],
+          "properties": {
+            "id": {
+              "const": "SNT-P005-readonly-mounts"
+            },
+            "outcome": {
+              "const": "passed"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "outcome"
+          ],
+          "properties": {
+            "id": {
+              "const": "SNT-P006-netns"
+            },
+            "outcome": {
+              "const": "passed"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "outcome"
+          ],
+          "properties": {
+            "id": {
+              "const": "SNT-P007-process-denial"
+            },
+            "outcome": {
+              "const": "passed"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "outcome"
+          ],
+          "properties": {
+            "id": {
+              "const": "SNT-P008-cgroup-limits"
+            },
+            "outcome": {
+              "const": "passed"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "outcome"
+          ],
+          "properties": {
+            "id": {
+              "const": "SNT-P009-environment"
+            },
+            "outcome": {
+              "const": "passed"
+            }
+          }
+        }
+      ],
+      "items": false,
+      "minItems": 9,
+      "maxItems": 9
+    },
+    "ruleIdentity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "sha256",
+        "count"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "sha256": {
+          "const": "d48d4a915ce356b4f990d054a2c492a1df3e06cf59d80a6b44e4b76b5341a9cb"
+        },
+        "count": {
+          "const": 3
+        }
+      }
+    },
+    "sntf001": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fixtureId",
+        "specIds",
+        "expectedStatus",
+        "status",
+        "rawExitCode",
+        "durationMs",
+        "observedAt",
+        "reportSha256",
+        "ruleIds",
+        "coverage",
+        "gateResults",
+        "ruleIdentity",
+        "findingCount"
+      ],
+      "properties": {
+        "fixtureId": {
+          "const": "SNT-F001"
+        },
+        "specIds": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "const": "SNT-002"
+            },
+            {
+              "const": "SNT-003"
+            },
+            {
+              "const": "SNT-004"
+            }
+          ],
+          "items": false,
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "expectedStatus": {
+          "const": "pass"
+        },
+        "status": {
+          "const": "pass"
+        },
+        "rawExitCode": {
+          "const": 0
+        },
+        "durationMs": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 600000
+        },
+        "observedAt": {
+          "$ref": "#/$defs/utcTimestamp"
+        },
+        "reportSha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "ruleIds": {
+          "type": "array",
+          "items": false,
+          "maxItems": 0
+        },
+        "coverage": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "complete",
+            "filesSeen",
+            "filesScanned",
+            "bytesScanned",
+            "skippedCount"
+          ],
+          "properties": {
+            "complete": {
+              "const": true
+            },
+            "filesSeen": {
+              "const": 1
+            },
+            "filesScanned": {
+              "const": 1
+            },
+            "bytesScanned": {
+              "const": 62
+            },
+            "skippedCount": {
+              "const": 0
+            }
+          }
+        },
+        "gateResults": {
+          "$ref": "#/$defs/gateResults"
+        },
+        "ruleIdentity": {
+          "$ref": "#/$defs/ruleIdentity"
+        },
+        "findingCount": {
+          "const": 0
+        }
+      }
+    },
+    "sntf002": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fixtureId",
+        "specIds",
+        "expectedStatus",
+        "status",
+        "rawExitCode",
+        "durationMs",
+        "observedAt",
+        "reportSha256",
+        "ruleIds",
+        "coverage",
+        "gateResults",
+        "ruleIdentity",
+        "findingCount"
+      ],
+      "properties": {
+        "fixtureId": {
+          "const": "SNT-F002"
+        },
+        "specIds": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "const": "SNT-002"
+            },
+            {
+              "const": "SNT-003"
+            },
+            {
+              "const": "SNT-004"
+            }
+          ],
+          "items": false,
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "expectedStatus": {
+          "const": "block"
+        },
+        "status": {
+          "const": "block"
+        },
+        "rawExitCode": {
+          "const": 2
+        },
+        "durationMs": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 600000
+        },
+        "observedAt": {
+          "$ref": "#/$defs/utcTimestamp"
+        },
+        "reportSha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "ruleIds": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "const": "SNT-R001"
+            }
+          ],
+          "items": false,
+          "minItems": 1,
+          "maxItems": 1
+        },
+        "coverage": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "complete",
+            "filesSeen",
+            "filesScanned",
+            "bytesScanned",
+            "skippedCount"
+          ],
+          "properties": {
+            "complete": {
+              "const": true
+            },
+            "filesSeen": {
+              "const": 1
+            },
+            "filesScanned": {
+              "const": 1
+            },
+            "bytesScanned": {
+              "const": 33
+            },
+            "skippedCount": {
+              "const": 0
+            }
+          }
+        },
+        "gateResults": {
+          "$ref": "#/$defs/gateResults"
+        },
+        "ruleIdentity": {
+          "$ref": "#/$defs/ruleIdentity"
+        },
+        "findingCount": {
+          "const": 1
+        }
+      }
+    },
+    "sntf003": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fixtureId",
+        "specIds",
+        "expectedStatus",
+        "status",
+        "rawExitCode",
+        "durationMs",
+        "observedAt",
+        "reportSha256",
+        "ruleIds",
+        "coverage",
+        "gateResults",
+        "ruleIdentity",
+        "findingCount"
+      ],
+      "properties": {
+        "fixtureId": {
+          "const": "SNT-F003"
+        },
+        "specIds": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "const": "SNT-002"
+            },
+            {
+              "const": "SNT-003"
+            },
+            {
+              "const": "SNT-004"
+            }
+          ],
+          "items": false,
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "expectedStatus": {
+          "const": "review"
+        },
+        "status": {
+          "const": "review"
+        },
+        "rawExitCode": {
+          "const": 1
+        },
+        "durationMs": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 600000
+        },
+        "observedAt": {
+          "$ref": "#/$defs/utcTimestamp"
+        },
+        "reportSha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "ruleIds": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "const": "SNT-R002"
+            }
+          ],
+          "items": false,
+          "minItems": 1,
+          "maxItems": 1
+        },
+        "coverage": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "complete",
+            "filesSeen",
+            "filesScanned",
+            "bytesScanned",
+            "skippedCount"
+          ],
+          "properties": {
+            "complete": {
+              "const": true
+            },
+            "filesSeen": {
+              "const": 1
+            },
+            "filesScanned": {
+              "const": 1
+            },
+            "bytesScanned": {
+              "const": 11
+            },
+            "skippedCount": {
+              "const": 0
+            }
+          }
+        },
+        "gateResults": {
+          "$ref": "#/$defs/gateResults"
+        },
+        "ruleIdentity": {
+          "$ref": "#/$defs/ruleIdentity"
+        },
+        "findingCount": {
+          "const": 1
+        }
+      }
+    },
+    "sntf014": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fixtureId",
+        "specIds",
+        "expectedStatus",
+        "status",
+        "rawExitCode",
+        "durationMs",
+        "observedAt",
+        "reportSha256",
+        "ruleIds",
+        "coverage",
+        "gateResults",
+        "ruleIdentity",
+        "findingCount"
+      ],
+      "properties": {
+        "fixtureId": {
+          "const": "SNT-F014"
+        },
+        "specIds": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "const": "SNT-002"
+            },
+            {
+              "const": "SNT-003"
+            },
+            {
+              "const": "SNT-004"
+            }
+          ],
+          "items": false,
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "expectedStatus": {
+          "const": "incomplete"
+        },
+        "status": {
+          "const": "incomplete"
+        },
+        "rawExitCode": {
+          "const": 3
+        },
+        "durationMs": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 600000
+        },
+        "observedAt": {
+          "$ref": "#/$defs/utcTimestamp"
+        },
+        "reportSha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "ruleIds": {
+          "type": "array",
+          "items": false,
+          "maxItems": 0
+        },
+        "coverage": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "complete",
+            "filesSeen",
+            "filesScanned",
+            "bytesScanned",
+            "skippedCount"
+          ],
+          "properties": {
+            "complete": {
+              "const": false
+            },
+            "filesSeen": {
+              "const": 1
+            },
+            "filesScanned": {
+              "const": 0
+            },
+            "bytesScanned": {
+              "const": 0
+            },
+            "skippedCount": {
+              "const": 1
+            }
+          }
+        },
+        "gateResults": {
+          "$ref": "#/$defs/gateResults"
+        },
+        "ruleIdentity": {
+          "$ref": "#/$defs/ruleIdentity"
+        },
+        "findingCount": {
+          "const": 0
+        }
+      }
+    }
+  }
+}
